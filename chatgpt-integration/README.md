@@ -101,8 +101,9 @@ Admission is per registered tool. A combined packet may supply multiple compatib
 
 | Registered tool ID(s) | Required evidence groups |
 | --- | --- |
-| GDOS, BiasPerturbation, MultiObject | Matrix and source references; only fields used by the selected algorithm |
-| Architecture | Matrix, explicit architecture graph, or finite intervention frame, plus source references |
+| GDOS, BiasPerturbation | Matrix and source references; only fields used by the selected algorithm |
+| MultiObject | Matrix or source-bound `source_relationships`, plus source references; the relationship route requires at least three distinct paths |
+| Architecture | Matrix, explicit `architecture_graph`, finite `architecture_interventions` frame, or source-bound `source_relationships`, plus source references |
 | Discriminator | Threshold model or source-bound `candidate_evidence` |
 | Reconciler | Threshold model or source-bound `reconcile_claims` |
 | Diagnosis, RTC | Threshold model or their respective structured document evidence, plus source references |
