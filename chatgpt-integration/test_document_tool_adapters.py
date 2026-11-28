@@ -46,6 +46,27 @@ class DocumentAdapterTests(unittest.TestCase):
         out = self.invoke('MultiObject', packet)
         self.assertEqual(out['adapter_provenance']['native_invocation'], 'RETURNED')
 
+    def test_trc_native_bounded_closure_and_open_preservation(self):
+        text='Verified evidence.\n'
+        sha=hashlib.sha1(f'blob {len(text.encode())}\0'.encode()+text.encode()).hexdigest()
+        source={'path':'a.md','sha':sha,'latest_sha':sha,'text':text,'refetched_text':text}
+        check={'id':'q','source':'a.md','quote':'Verified evidence.','expected_present':True}
+        packet={'sources':[source],'trc_checks':[check]}
+        out=self.invoke('TRC',packet)
+        self.assertEqual(out['status'],'EXECUTED')
+        self.assertEqual(out['result']['certificate']['status'],'CLOSED')
+        self.assertFalse(out['result']['certificate']['harvest_complete'])
+        self.assertFalse(out['result']['global_harvest_complete'])
+        self.assertEqual(out['result']['state']['consumed'],('q',))
+        self.assertEqual(out['adapter_provenance']['semantic_coverage'],'BOUNDED_NOT_CERTIFIED')
+        self.assertEqual(self.invoke('TRC',{'sources':[source]})['status'],'OPEN')
+        self.assertEqual(self.invoke('TRC',{**packet,'open_coordinates':['semantic']})['status'],'OPEN')
+        self.assertEqual(self.invoke('TRC',{**packet,'trc_checks':[{**check,'quote':'missing'}]})['status'],'OPEN')
+        self.assertEqual(self.invoke('TRC',{**packet,'trc_checks':[{**check,'quote':'missing','expected_present':False}]})['status'],'EXECUTED')
+        self.assertEqual(self.invoke('TRC',{**packet,'sources':[{**source,'latest_sha':'b'*40}]})['status'],'OPEN')
+        self.assertEqual(self.invoke('TRC',{**packet,'sources':[{**source,'refetched_text':'wrong'}]})['status'],'OPEN')
+        self.assertEqual(self.invoke('TRC',{**packet,'trc_checks':[check,check]})['status'],'BLOCKED')
+
     def test_unchanged_source_is_current(self):
         out = self.currentness(self.source)
         self.assertEqual(out['status'], 'EXECUTED')

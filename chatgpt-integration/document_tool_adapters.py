@@ -1200,14 +1200,62 @@ def _bind_source_currentness(packet, source_ids):
 
 def _bind_source_trc(packet, source_ids):
     envelope=partial(_bounded_result,packet,source_ids)
+    unresolved=packet.get('open_coordinates',[])
+    if (not isinstance(unresolved,list) or any(not isinstance(x,str) or not x.strip() for x in unresolved)
+            or len(set(unresolved))!=len(unresolved)):
+        raise ValueError('TRC_OPEN_COORDINATES_INVALID')
+    checks=packet.get('trc_checks')
+    if checks is not None and (not isinstance(checks,list) or not checks):
+        raise ValueError('TRC_CHECKS_NONEMPTY_LIST_REQUIRED')
+    sources={s['path']:s for s in packet['sources']}
+    admitted={}
+    for row in checks or []:
+        if not isinstance(row,dict):
+            raise ValueError('TRC_CHECK_MAPPING_REQUIRED')
+        ident,path,quote,expected=(row[k] for k in ('id','source','quote','expected_present'))
+        if (not all(isinstance(x,str) and x.strip() for x in (ident,path,quote))
+                or ident in admitted or ident in unresolved or path not in sources or type(expected) is not bool):
+            raise ValueError('TRC_CHECK_ID_OR_INPUT_INVALID')
+        source=sources[path]
+        body=source['text']
+        sha=source['sha']
+        algorithm='sha1' if len(sha)==40 else 'sha256'
+        if not isinstance(body,str) or _git_blob_text_hash(body,algorithm)!=sha:
+            raise ValueError('TRC_FROZEN_BLOB_MISMATCH')
+        admitted[ident]=(path,quote,expected,source,algorithm)
     def trc(current,plan):
-        from tool_run_closure import Consequence, Disposition, run_tool_run_closure
-        cons=tuple(Consequence(x,'RESEARCH_VERIFICATION','verified','read-only',source_ids[0],'SOURCE_SEMANTICS') for x in packet.get('open_coordinates',()))
-        out=run_tool_run_closure(tool_result={'open':len(cons)},pre_state={},post_state={},
-            harvest_fn=lambda *_:cons,disposition_fn=lambda *_:Disposition.OPEN,
-            realize_fn=lambda c,s:s,verify_fn=lambda c,s:s,consume_fn=lambda c,s:s,
-            harvest_basis='explicit packet open coordinates',harvest_complete=False)
-        return envelope('tool_run_closure.run_tool_run_closure',asdict(out),'OPEN','UNRESOLVED_SEMANTIC_OBLIGATIONS')
+        from tool_run_closure import Consequence, Disposition, StageResult, run_tool_run_closure
+        cons=tuple(Consequence(x,'RESEARCH_VERIFICATION','verified','read-only',source_ids[0],'SOURCE_SEMANTICS') for x in unresolved)
+        cons+=tuple(Consequence(ident,'EXACT_SOURCE_CHECK','present' if expected else 'absent','read-only',source['sha'],'SOURCE_BYTES',payload={'source':path})
+                    for ident,(path,quote,expected,source,algorithm) in admitted.items())
+        def disposition(c,state):
+            return Disposition.REALIZE if c.referent in admitted else Disposition.OPEN
+        def realize(c,state):
+            path,quote,expected,source,algorithm=admitted[c.referent]
+            observed=quote in source['text']
+            return StageResult({**state,'observed':{**state['observed'],c.referent:observed}},'REALIZED',
+                               evidence=(f'{path}@{source["sha"]}:frozen-presence={observed}',))
+        def verify(c,state):
+            path,quote,expected,source,algorithm=admitted[c.referent]
+            latest=source.get('latest_sha')
+            refetched=source.get('refetched_text')
+            if latest!=source['sha'] or not isinstance(refetched,str) or _git_blob_text_hash(refetched,algorithm)!=latest:
+                return StageResult(state,'OPEN',resume_condition='CURRENT_REFETCHED_BYTES_REQUIRED')
+            observed=refetched.find(quote)>=0
+            if observed!=expected or observed!=state['observed'][c.referent]:
+                return StageResult(state,'OPEN',resume_condition='EXACT_SOURCE_CHECK_UNSATISFIED')
+            return StageResult(state,'VERIFIED',evidence=(f'{path}@{latest}:refetched-presence={observed}',))
+        def consume(c,state):
+            return StageResult({**state,'consumed':(*state['consumed'],c.referent)},'CONSUMED')
+        out=run_tool_run_closure(tool_result={'declared_checks':len(admitted),'open':len(unresolved)},
+            pre_state={},post_state={'observed':{},'consumed':()},harvest_fn=lambda *_:cons,
+            disposition_fn=disposition,realize_fn=realize,verify_fn=verify,consume_fn=consume,
+            harvest_basis='explicit packet source checks and open coordinates',harvest_complete=False)
+        result=asdict(out)
+        result['global_harvest_complete']=False
+        closed=bool(admitted) and out.certificate.status=='CLOSED'
+        return envelope('tool_run_closure.run_tool_run_closure',result,'EXECUTED' if closed else out.certificate.status if out.certificate.status!='CLOSED' else 'OPEN',
+                        None if closed else 'UNRESOLVED_OR_UNADMITTED_SEMANTIC_OBLIGATIONS')
     return trc
 
 
