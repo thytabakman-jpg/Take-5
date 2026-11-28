@@ -165,6 +165,10 @@ function tests(digest,snapshot,decompile,dependency,verify){
     const url="https://github.com/o/r/blob/dev/missing.md",candidate={...after,[z]:after[z]+"\n[New]("+url+")"};
     const open=dependency({mode:"audit",before,after:candidate,moves}),issue=open.issues.find(i=>i.kind==="NEW_UNSUPPORTED_REFERENCE");
     check(!!issue&&open.status==="OPEN","new unsupported GitHub reference blocks");
+    const outside={...after,[z]:after[z]+"\n[External](https://github.com/outside/repo/blob/main/unknown.md)"};
+    check(dependency({mode:"audit",before,after:outside,moves}).issues.some(i=>i.kind==="NEW_UNSUPPORTED_REFERENCE"),"new unadmitted external repository reference blocks");
+    const http={...after,[z]:after[z]+"\n[External](https://example.com/unknown)"};
+    check(dependency({mode:"audit",before,after:http,moves}).issues.some(i=>i.kind==="NEW_UNSUPPORTED_REFERENCE"),"new unsupported external URL blocks");
     const review={...issue,reviewed:true,rationale:"review",evidence:"independently checked ref and target"};
     check(dependency({mode:"audit",before,after:candidate,moves,unsupportedReviews:[review]}).status==="SUPPORTED_REFERENCES_VERIFIED","bound unsupported review");
     check(dependency({mode:"audit",before,after:{...candidate,[z]:candidate[z]+"\nchanged"},moves,unsupportedReviews:[review]}).status==="OPEN","stale unsupported review rejected");

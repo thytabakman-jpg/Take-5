@@ -157,12 +157,12 @@ function dependency(input){
     const previousUnsupported=new Map(),usedUnsupported=new Set();
     for(const [id,record] of Object.entries(index.records)){
       const source=dest(id),counts=previousUnsupported.get(source)||new Map();previousUnsupported.set(source,counts);
-      for(const ref of record.edges)if(!ref.parsed)counts.set(ref.raw,(counts.get(ref.raw)||0)+1);
+      for(const ref of record.edges)if(!ref.parsed||!repoSet.has(split(ref.parsed.id)[0]))counts.set(ref.raw,(counts.get(ref.raw)||0)+1);
     }
     for(const [id,text] of Object.entries(after)){
       const set=new Set();observed.set(id,set);
       for(const ref of candidateIndex.records[id].edges){const p=ref.parsed;
-        if(!p){
+        if(!p||!repoSet.has(split(p.id)[0])){
           const counts=previousUnsupported.get(id),n=counts?.get(ref.raw)||0;
           if(n){counts.set(ref.raw,n-1);continue;}
           const receipt={source:id,raw:ref.raw,referenceId:ref.id,contentDigest:digest(text),beforeDigest,afterDigest,refBasis};
