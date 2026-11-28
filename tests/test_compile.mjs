@@ -138,6 +138,25 @@ function tests(digest,snapshot,decompile,dependency,verify){
     const stale={...fresh.index,parserRevision:1};
     check(dependency({mode:"index",before,referenceIndex:stale}).indexStats.reused===0,"obsolete parser cache invalidated");
   }
+  { const a="o/r:old/A.md",b="o/r:new/B.md",c="o/r:other/A.md",z="o/r:other/index.md";
+    const before={[a]:"old",[b]:"new",[c]:"different",[z]:"[Other](A.md)"};
+    const after={[b]:"new",[c]:"different",[z]:"[Other](A.md)"};const moves={[a]:b};
+    check(dependency({mode:"audit",before,after,moves}).status==="SUPPORTED_REFERENCES_VERIFIED","same basename distinct resolved target");
+    check(dependency({mode:"audit",before,after:{...after,[z]:"[Other](A.md)\n\`A.md\`"},moves}).status==="SUPPORTED_REFERENCES_VERIFIED","same basename local literal");
+    check(dependency({mode:"audit",before,after:{...after,[z]:"[Other](A.md)\n\`old/A.md\`"},moves}).issues.some(i=>i.kind==="RETIRED_PATH_LITERAL_REVIEW"),"full retired path retained");
+    const url="https://github.com/o/r/blob/dev/missing.md",candidate={...after,[z]:after[z]+"\n[New]("+url+")"};
+    const open=dependency({mode:"audit",before,after:candidate,moves}),issue=open.issues.find(i=>i.kind==="NEW_UNSUPPORTED_REFERENCE");
+    check(!!issue&&open.status==="OPEN","new unsupported GitHub reference blocks");
+    const review={...issue,reviewed:true,rationale:"review",evidence:"independently checked ref and target"};
+    check(dependency({mode:"audit",before,after:candidate,moves,unsupportedReviews:[review]}).status==="SUPPORTED_REFERENCES_VERIFIED","bound unsupported review");
+    check(dependency({mode:"audit",before,after:{...candidate,[z]:candidate[z]+"\nchanged"},moves,unsupportedReviews:[review]}).status==="OPEN","stale unsupported review rejected");
+    const refs={"o/r":"feature/topic"},branchBefore={...before,[z]:"[Old](https://github.com/o/r/blob/feature/topic/old/A.md)"};
+    const prep=dependency({before:branchBefore,moves,repositoryRefs:refs});
+    check(prep.edits[z]==="[Old](https://github.com/o/r/blob/feature/topic/new/B.md)","non-main ref rewrite");
+    check(dependency({mode:"audit",before:branchBefore,after:{...after,[z]:prep.edits[z]},moves,repositoryRefs:refs}).status==="SUPPORTED_REFERENCES_VERIFIED","non-main audit");
+    const idx=dependency({mode:"index",before:branchBefore,repositoryRefs:refs});
+    check(dependency({mode:"index",before:branchBefore,referenceIndex:idx.index}).indexStats.reused===0,"ref change invalidates cached index");
+  }
   return n;
 }
 console.log(tests(digest,snapshot,decompile,dependency,verify)+' assertions passed');

@@ -42,10 +42,10 @@ function inventory(input){
 }
 function dependency(input){
   if(input.mode==='inventory')return inventory(input);
-  const {before,after=before,moves={},anchors={},mode="prepare",literalReviews=[],relationshipReviews=[],referenceIndex,roots=[],includeIndex=false}=input;
+  const {before,after=before,moves={},anchors={},mode="prepare",literalReviews=[],relationshipReviews=[],referenceIndex,roots=[],includeIndex=false,repositoryRefs={},unsupportedReviews=[]}=input;
   const beforeDigest=snapshot(before),afterDigest=snapshot(after);
   if(!["prepare","audit","index"].includes(mode))throw Error("Unknown mode");
-  const issues=[],edits={},ledger=[],unchecked=[],reviewedResiduals=[],reviewedRelationships=[],indexStats={parsed:0,reused:0};
+  const issues=[],edits={},ledger=[],unchecked=[],reviewedResiduals=[],reviewedRelationships=[],reviewedUnsupported=[],indexStats={parsed:0,reused:0};
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const split=id=>{const i=id.indexOf(":");return [id.slice(0,i),id.slice(i+1)];};
   const dirname=p=>p.includes("/")?p.slice(0,p.lastIndexOf("/")):"";
@@ -58,11 +58,17 @@ function dependency(input){
   for(const [a,b] of Object.entries(moves)){if(!own(before,a)||!validId(b)||a===b||own(moves,b))throw Error("Invalid or chained move: "+a);}
   for(const [a,b] of Object.entries(anchors)){if(!a.includes("#")||!b.includes("#")||!own(before,a.split("#")[0])||!validId(b.split("#")[0])||own(moves,b.split("#")[0]))throw Error("Invalid anchor mapping: "+a);}
   const retired=Object.keys(moves);
+  if(!repositoryRefs||typeof repositoryRefs!=="object"||Array.isArray(repositoryRefs))throw Error("Invalid repositoryRefs");
+  for(const [repo,ref] of Object.entries(repositoryRefs))if(!/^[^/:]+\/[^/:]+$/.test(repo)||typeof ref!=="string"||!ref||ref.split("/").some(p=>!p||p==="."||p==="..")||/[\s?#]/.test(ref))throw Error("Invalid repository ref: "+repo);
+  const refFor=repo=>Object.hasOwn(repositoryRefs,repo)?repositoryRefs[repo]:"main";
+  const refBasis=digest(JSON.stringify(Object.entries(repositoryRefs).sort()));
   function parse(raw,source){
     const [repo,path]=split(source);
     if(/^https?:\/\/github\.com\//i.test(raw)){
-      const m=raw.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/(?:blob|tree)\/main\/([^?#]+)(?:#(.*))?$/i);
-      if(!m)return null;let p=dec(m[2]),a=dec(m[3]||"");return p===null||a===null?null:{id:m[1]+":"+p,anchor:a,style:"github"};
+      const m=raw.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/(blob|tree)\/([^?#]+)(?:#(.*))?$/i);
+      if(!m)return null;const full=dec(m[3]),a=dec(m[4]||""),ref=refFor(m[1]);
+      if(full===null||a===null||!full.startsWith(ref+"/"))return null;
+      const p=full.slice(ref.length+1);return !p||norm(p)!==p?null:{id:m[1]+":"+p,anchor:a,style:"github",githubKind:m[2]};
     }
     if(/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(raw))return null;
     const m=raw.match(/^([^?#]*)(?:#(.*))?$/);if(!m)return null;
@@ -110,7 +116,7 @@ function dependency(input){
   }
   function format(p,t,source){
     const [r,s]=split(source),[tr,tp]=split(t.id);const frag=t.anchor?"#"+encodeURIComponent(t.anchor):"";
-    if(p.style==="github"||r!==tr)return "https://github.com/"+tr+"/blob/main/"+enc(tp)+frag;
+    if(p.style==="github"||r!==tr)return "https://github.com/"+tr+"/"+(p.githubKind||"blob")+"/"+enc(refFor(tr))+"/"+enc(tp)+frag;
     if(p.style==="root")return "/"+enc(tp)+frag;
     if(source===t.id&&frag)return frag;
     return enc(rel(s,tp))+frag;
@@ -119,11 +125,11 @@ function dependency(input){
   function indexFor(files,cache,sourceDigest){
     const records=Object.create(null),incoming=Object.create(null),outgoing=Object.create(null);
     for(const [id,text] of Object.entries(files)){const hash=digest(text),old=cache?.records?.[id];let edges;
-      if(cache?.version===1&&cache?.parserRevision===2&&old?.digest===hash&&Array.isArray(old.edges)&&old.edgeDigest===digest(JSON.stringify(old.edges))&&old.edges.every(e=>Number.isInteger(e.start)&&Number.isInteger(e.end)&&e.start>=0&&e.end>e.start&&text.slice(e.start,e.end)===e.raw&&JSON.stringify(e.parsed)===JSON.stringify(parse(e.raw,id))&&e.id===digest(JSON.stringify([id,e.start,e.end,e.raw])))){edges=old.edges;indexStats.reused++;}
+      if(cache?.version===1&&cache?.parserRevision===3&&cache?.refBasis===refBasis&&old?.digest===hash&&Array.isArray(old.edges)&&old.edgeDigest===digest(JSON.stringify(old.edges))&&old.edges.every(e=>Number.isInteger(e.start)&&Number.isInteger(e.end)&&e.start>=0&&e.end>e.start&&text.slice(e.start,e.end)===e.raw&&JSON.stringify(e.parsed)===JSON.stringify(parse(e.raw,id))&&e.id===digest(JSON.stringify([id,e.start,e.end,e.raw])))){edges=old.edges;indexStats.reused++;}
       else{edges=refs(text).map(ref=>({...ref,parsed:parse(ref.raw,id),id:digest(JSON.stringify([id,ref.start,ref.end,ref.raw]))}));indexStats.parsed++;}
       records[id]={digest:hash,edges,edgeDigest:digest(JSON.stringify(edges))};outgoing[id]=[...new Set(edges.map(e=>e.parsed?.id).filter(Boolean))].sort();for(const to of outgoing[id]){if(!Object.hasOwn(incoming,to))incoming[to]=[];incoming[to].push(id);}
     }
-    return {version:1,parserRevision:2,sourceDigest,records,incoming,outgoing};
+    return {version:1,parserRevision:3,refBasis,sourceDigest,records,incoming,outgoing};
   }
   const index=indexFor(before,referenceIndex,beforeDigest);
   function traverse(graph,root){const seen=new Set([root]),queue=[root];for(let i=0;i<queue.length;i++)for(const q of graph[queue[i]]||[])if(!seen.has(q)){seen.add(q);queue.push(q);}return queue.slice(1);}
@@ -134,7 +140,7 @@ function dependency(input){
   for(const [id,text] of Object.entries(before)){
     const source=dest(id);let out="",cursor=0;
     for(const ref of index.records[id].edges){
-      const p=ref.parsed;if(!p){if(/github\.com/i.test(ref.raw))unchecked.push({source:id,raw:ref.raw,reason:"NON_MAIN_OR_UNSUPPORTED_GITHUB_URL"});continue;}
+      const p=ref.parsed;if(!p){if(/github\.com/i.test(ref.raw))unchecked.push({source:id,raw:ref.raw,reason:"UNADMITTED_REF_OR_UNSUPPORTED_GITHUB_URL"});continue;}
       if(!own(before,p.id)&&!own(moves,p.id)){if(repoSet.has(split(p.id)[0]))unchecked.push({source:id,raw:ref.raw,reason:"PREEXISTING_OR_UNADMITTED_TARGET"});else unchecked.push({source:id,raw:ref.raw,reason:"EXTERNAL_REPOSITORY"});continue;}
       const affected=source!==id||dest(p.id)!==p.id||own(anchors,p.id+"#"+p.anchor);
       const target=transform(p);if(!target)continue;
@@ -148,16 +154,38 @@ function dependency(input){
     const observed=new Map(),anchorCache=new Map();
     const knownPrevious=new Map();for(const [id,record] of Object.entries(index.records)){const set=new Set();for(const ref of record.edges){const p=ref.parsed;if(p)set.add(p.id+"#"+p.anchor);}knownPrevious.set(id,set);}
     const candidateIndex=indexFor(after,index,afterDigest);
+    const previousUnsupported=new Map(),usedUnsupported=new Set();
+    for(const [id,record] of Object.entries(index.records)){
+      const source=dest(id),counts=previousUnsupported.get(source)||new Map();previousUnsupported.set(source,counts);
+      for(const ref of record.edges)if(!ref.parsed)counts.set(ref.raw,(counts.get(ref.raw)||0)+1);
+    }
     for(const [id,text] of Object.entries(after)){
       const set=new Set();observed.set(id,set);
-      for(const ref of candidateIndex.records[id].edges){const p=ref.parsed;if(!p)continue;const key=p.id+"#"+p.anchor;set.add(key);
+      for(const ref of candidateIndex.records[id].edges){const p=ref.parsed;
+        if(!p){
+          const counts=previousUnsupported.get(id),n=counts?.get(ref.raw)||0;
+          if(n){counts.set(ref.raw,n-1);continue;}
+          const receipt={source:id,raw:ref.raw,referenceId:ref.id,contentDigest:digest(text),beforeDigest,afterDigest,refBasis};
+          unchecked.push({...receipt,reason:"NEW_UNSUPPORTED_REFERENCE"});
+          const review=unsupportedReviews.find(q=>q.referenceId===ref.id&&q.source===id&&q.raw===ref.raw&&q.contentDigest===receipt.contentDigest&&q.beforeDigest===beforeDigest&&q.afterDigest===afterDigest&&q.refBasis===refBasis&&q.reviewed===true&&typeof q.rationale==="string"&&q.rationale.trim()&&typeof q.evidence==="string"&&q.evidence.trim());
+          if(review){usedUnsupported.add(review.referenceId);reviewedUnsupported.push(review);}else issues.push({kind:"NEW_UNSUPPORTED_REFERENCE",...receipt});
+          continue;
+        }
+        const key=p.id+"#"+p.anchor;set.add(key);
         if(!own(after,p.id)&&own(before,p.id))issues.push({kind:"DANGLING_PREVIOUS_TARGET",source:id,raw:ref.raw});
         else if(!own(after,p.id)&&repoSet.has(split(p.id)[0])&&!knownPrevious.get(id)?.has(key)&&!expected.some(e=>e.source===id&&e.target===p.id&&e.anchor===p.anchor))issues.push({kind:"NEW_UNRESOLVED_INTERNAL_TARGET",source:id,raw:ref.raw});
         if(own(after,p.id)&&p.anchor){if(!anchorCache.has(p.id))anchorCache.set(p.id,availableAnchors(after[p.id]));if(!anchorCache.get(p.id).has(p.anchor))issues.push({kind:"ANCHOR_UNVERIFIED",source:id,target:key});}
       }
       // Conservative residual scan catches code, comments, raw configuration and unparsed links.
-      for(const old of retired){const [r,p]=split(old),base=p.split("/").pop();if(text.includes(old)||text.includes(p)||text.includes(enc(p))||text.includes(base)||text.includes(encodeURIComponent(base))){const review=literalReviews.find(x=>x.source===id&&x.target===old&&x.contentDigest===digest(text)&&x.reviewed===true&&typeof x.rationale==="string"&&x.rationale.trim());if(review)reviewedResiduals.push(review);else issues.push({kind:"RETIRED_PATH_LITERAL_REVIEW",source:id,target:old,contentDigest:digest(text)});}}
+      for(const old of retired){const [r,p]=split(old),base=p.split("/").pop();
+        // A parsed reference already has an exact resolved identity, not merely a filename.
+        let residual=text;for(const ref of [...candidateIndex.records[id].edges].reverse())if(ref.parsed)residual=residual.slice(0,ref.start)+" ".repeat(ref.end-ref.start)+residual.slice(ref.end);
+        const [sourceRepo,sourcePath]=split(id),local=sourceRepo+":"+norm(dirname(sourcePath)+"/"+base);
+        const names=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>split(k)[0]===r&&split(k)[1].split("/").pop()===base);
+        const bare=sourceRepo===r&&(local===old||(!own(before,local)&&!own(after,local)&&names.length===1));
+        if(residual.includes(old)||(p.includes("/")&&(residual.includes(p)||residual.includes(enc(p))))||(bare&&(residual.includes(base)||residual.includes(encodeURIComponent(base))))){const review=literalReviews.find(x=>x.source===id&&x.target===old&&x.contentDigest===digest(text)&&x.reviewed===true&&typeof x.rationale==="string"&&x.rationale.trim());if(review)reviewedResiduals.push(review);else issues.push({kind:"RETIRED_PATH_LITERAL_REVIEW",source:id,target:old,contentDigest:digest(text)});}}
     }
+    for(const q of unsupportedReviews)if(!usedUnsupported.has(q.referenceId))issues.push({kind:"UNUSED_OR_STALE_UNSUPPORTED_REVIEW",referenceId:q.referenceId});
     const usedReviews=new Set(),mappingDigest=digest(JSON.stringify([Object.entries(moves).sort(),Object.entries(anchors).sort()]));
     for(const e of expected){
       if(own(after,e.source)&&own(after,e.target)&&observed.get(e.source)?.has(e.target+"#"+e.anchor))continue;
@@ -173,7 +201,7 @@ function dependency(input){
     for(const q of relationshipReviews)if(!usedReviews.has(q.edgeId))issues.push({kind:"UNUSED_OR_STALE_RELATIONSHIP_REVIEW",edgeId:q.edgeId});
     for(const old of retired){if(own(after,old))issues.push({kind:"RETIRED_FILE_STILL_EXISTS",source:old});if(!own(after,dest(old)))issues.push({kind:"SURVIVOR_MISSING",target:dest(old)});}
   }
-  return {mode,beforeDigest,afterDigest,moves,anchors,...(includeIndex?{index}:{}),closure,indexStats,edits,ledger,expected,unchecked,reviewedResiduals,reviewedRelationships,issues,status:issues.length?"OPEN":mode==="prepare"?"PREPARED":"SUPPORTED_REFERENCES_VERIFIED"};
+  return {mode,beforeDigest,afterDigest,moves,anchors,repositoryRefs,refBasis,...(includeIndex?{index}:{}),closure,indexStats,edits,ledger,expected,unchecked,reviewedResiduals,reviewedRelationships,reviewedUnsupported,issues,status:issues.length?"OPEN":mode==="prepare"?"PREPARED":"SUPPORTED_REFERENCES_VERIFIED"};
 }
 export { digest, snapshot, dependency };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
