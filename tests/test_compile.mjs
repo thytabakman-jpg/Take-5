@@ -3,6 +3,16 @@ import {dependency} from '../runtime/compile_dependencies.mjs';
 import {verify} from '../runtime/compile_verify.mjs';
 function tests(digest,snapshot,decompile,dependency,verify){
   let n=0;function check(ok,msg){if(!ok)throw Error("FAIL: "+msg);n++;}
+  // Synthetic evidence checks the schema and byte binding; it is not a semantic oracle.
+  function withEvidence(input){
+    const semanticEvidence={};
+    for(const u of input.decomposition.units){
+      const d=input.dispositions[u.id];if(d?.kind!=="semantic")continue;
+      const target=input.after[d.target],span=target.slice(d.start,d.end);
+      semanticEvidence[u.id]={beforeDigest:snapshot(input.before),afterDigest:snapshot(input.after),sourceDigest:digest(u.text),targetDigest:digest(span),target:d.target,start:d.start,end:d.end,finding:"PRESERVED",reviewer:"fixture-author",independentReviewer:"fixture-checker",reviewReference:"synthetic fixture review",segments:[{sourceStart:0,sourceEnd:u.text.length,targetStart:d.start,targetEnd:d.end,sourceQuote:u.text,targetQuote:span,correspondence:"fixture correspondence"}]};
+    }
+    return {...input,semanticEvidence};
+  }
   check(digest("")==="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","sha empty");
   check(digest("abc")==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","sha abc");
   const a="o/r:old/A.md",b="o/r:keep/B.md",c="o/r:index.md",x="o/other:README.md",z="o/r:source.md";
@@ -27,8 +37,16 @@ function tests(digest,snapshot,decompile,dependency,verify){
     if(u.historical){dispositions[u.id]={kind:"historical",reference:"https://github.com/o/r/blob/"+"a".repeat(40)+"/old/A.md",reviewed:true,rationale:"Preserved historical witness"};continue;}
     const start=after[target].indexOf(u.text);dispositions[u.id]=start>=0?{kind:"exact",target,start,end:start+u.text.length}:{kind:"semantic",target,start:0,end:after[target].length,reviewed:true,rationale:"Reviewer accepted reformulation and reference mapping"};
   }
-  const input={before,after,decomposition:d,dependencyReport:audit,dispositions,retire:[a],allowedChanges:[b,c,x],history:[{id:"old-revision",text:"Historical.\n"}],scopeReview:{complete:true,evidence:"Fixture scope and references reviewed."}};
+  const input=withEvidence({before,after,decomposition:d,dependencyReport:audit,dispositions,retire:[a],allowedChanges:[b,c,x],history:[{id:"old-revision",text:"Historical.\n"}],scopeReview:{complete:true,evidence:"Fixture scope and references reviewed."}});
   check(verify(input).status==="READY_FOR_PUBLICATION",JSON.stringify(verify(input).issues));
+  const semanticId=Object.keys(input.semanticEvidence)[0],ev=input.semanticEvidence[semanticId];
+  check(verify({...input,semanticEvidence:{}}).issues.includes("INDEPENDENT_SEMANTIC_EVIDENCE_REQUIRED:"+semanticId),"review flag alone cannot clear semantic mapping");
+  const altered=e=>({...input,semanticEvidence:{...input.semanticEvidence,[semanticId]:e}});
+  check(verify(altered({...ev,independentReviewer:ev.reviewer})).status==="OPEN","same reviewer cannot attest independent verification");
+  check(verify(altered({...ev,afterDigest:"wrong"})).status==="OPEN","stale semantic review");
+  check(verify(altered({...ev,segments:[{...ev.segments[0],targetQuote:"unrelated"}]})).status==="OPEN","target quotation mismatch");
+  check(verify(altered({...ev,segments:[]})).status==="OPEN","unmapped source unit");
+  check(verify(input).semanticAssurance==="HOST_REVIEW_EVIDENCE_ADMITTED_NOT_SEMANTIC_PROOF","semantic evidence is not computational proof");
   check(verify({...input,dispositions:{}}).status==="OPEN","missing coverage");
   check(verify({...input,after:wrong}).status==="OPEN","stale audit");
   check(verify({...input,retire:[]}).issues.includes("UNAUTHORIZED_DELETION:"+a),"unauthorized deletion");
@@ -83,7 +101,7 @@ function tests(digest,snapshot,decompile,dependency,verify){
   check(iva.status==="INVENTORY_VERIFIED","inventory verification");
   check(dependency({mode:"inventory",before:ib,after:{...ia,[inv]:"{}"},moves,specs:[{source:inv}]}).status==="OPEN","inventory tamper");
   const ibd=decompile({files:ib,targets:[a,b]});const iba=dependency({before:ib,after:ia,moves,anchors,mode:"audit"});
-  const ivinput={...minimal,before:ib,after:ia,decomposition:ibd,dependencyReport:iba,allowedChanges:[b,c,x,inv],inventoryReports:[iva]};
+  const ivinput=withEvidence({...minimal,before:ib,after:ia,decomposition:ibd,dependencyReport:iba,allowedChanges:[b,c,x,inv],inventoryReports:[iva]});
   check(verify(ivinput).status==="READY_FOR_PUBLICATION",JSON.stringify(verify(ivinput).issues));
   check(verify({...ivinput,inventoryReports:[]}).status==="OPEN","inventory receipt required");
   const provInput={...input,requireProvenance:true,sourceRevisions:{"o/r":"a".repeat(40),"o/other":"b".repeat(40)}};
@@ -127,7 +145,7 @@ function tests(digest,snapshot,decompile,dependency,verify){
       const start=after[b].indexOf(span);
       dispositions[u.id]={kind:"semantic",target:b,start,end:start+span.length,reviewed:true,rationale:"Fixture heading identity or rebased link; original content preserved."};
     }
-    const input={before,after,decomposition:d,dependencyReport:audit,dispositions,retire:[a],allowedChanges:[b,c,x],scopeReview:{complete:true,evidence:"All five fixture sources and reference forms checked."},requireProvenance:true,sourceRevisions:{"o/r":"a".repeat(40),"o/other":"b".repeat(40)}};
+    const input=withEvidence({before,after,decomposition:d,dependencyReport:audit,dispositions,retire:[a],allowedChanges:[b,c,x],scopeReview:{complete:true,evidence:"All five fixture sources and reference forms checked."},requireProvenance:true,sourceRevisions:{"o/r":"a".repeat(40),"o/other":"b".repeat(40)}});
     const result=verify(input);
     check(result.status==="READY_FOR_PUBLICATION","consolidate-first preservation clearance");
     check(verify({...input,publication:{revision:"c".repeat(40),baseDigest:result.beforeDigest,files:after},provenanceStorage:{reference:"fixture commit",text:JSON.stringify(result.provenance)}}).status==="PUBLISHED_SNAPSHOT_MATCHED","consolidate-first publication fixture");
