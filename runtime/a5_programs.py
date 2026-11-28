@@ -324,6 +324,73 @@ def run_knowledge_transfer(program_id, payload):
     raise KeyError(program_id)
 
 
+# Evidence-bearing research profile. Structural admission is not semantic proof.
+_RTC_RESEARCH_PROFILE = "research_ceiling_v1"
+_RTC_BASELINE_REVIEWS = ("historical_reconstruction", "strongest_baseline", "cross_object_research", "scholarship")
+_RTC_CANDIDATE_REVIEWS = ("consequence_recursion", "validity", "intellectual_density", "anti_defensiveness")
+
+def _rtc_text(value):
+    return type(value) is str and bool(value.strip())
+
+def _rtc_evidence(value):
+    return bool(_sequence(value)) and all(_rtc_text(x) for x in value)
+
+def _rtc_index(rows, fields):
+    rows = _rows(rows)
+    if rows is None:
+        return None
+    index = {}
+    for row in rows:
+        key = row.get("id")
+        if not _rtc_text(key) or key in index or any(not _rtc_text(row.get(f)) for f in fields):
+            return None
+        index[key] = row
+    return index
+
+def _rtc_reviews(rows, required, optional=()):
+    index = _rtc_index(rows, ("status",))
+    if index is None or set(index) != set(required):
+        return False
+    return all(_rtc_evidence(row.get("evidence")) and
+               (row["status"] == "REVIEWED" or
+                (key in optional and row["status"] == "NOT_APPLICABLE"))
+               for key, row in index.items())
+
+def _rtc_research_review(payload, candidates):
+    basis = _rtc_index(payload.get("protected_baseline"), ("claim", "source"))
+    if not basis or not _rtc_text(payload.get("target_revision")) or not _rtc_reviews(
+            payload.get("baseline_reviews"), _RTC_BASELINE_REVIEWS, ("cross_object_research",)):
+        return {"status":"OPEN","strict_gain_or_failure":"RESEARCH_BASELINE_OR_REVIEW_UNRESOLVED"}
+    accepted, unresolved, rejected = [], [], []
+    for candidate in candidates:
+        preservation = _rtc_index(candidate.get("preservation_review"), ("status",))
+        if candidate.get("strict_gain") is False or candidate.get("preserves") is False or (
+                preservation is not None and any(row["status"] == "REGRESSED" and
+                _rtc_evidence(row.get("evidence")) for row in preservation.values())):
+            rejected.append(candidate)
+            continue
+        covered = preservation is not None and set(preservation) == set(basis) and all(
+            row["status"] == "PRESERVED" and _rtc_evidence(row.get("evidence"))
+            for row in preservation.values())
+        gains = _rtc_index(candidate.get("gain_review"), ("claim", "baseline_comparison"))
+        supported_gain = bool(gains) and all(_rtc_evidence(row.get("evidence")) for row in gains.values())
+        reviewed = _rtc_reviews(candidate.get("candidate_reviews"), _RTC_CANDIDATE_REVIEWS)
+        if candidate.get("strict_gain") is True and candidate.get("preserves") is True and covered and supported_gain and reviewed:
+            accepted.append(candidate)
+        else:
+            unresolved.append(candidate)
+    details = {"evidence_status":"STRUCTURAL_ADMISSION_ONLY"}
+    if rejected:
+        details["rejected"] = rejected
+    if unresolved:
+        details["unresolved"] = unresolved
+    if accepted:
+        return {"status":"ACCEPT","strict_gain_or_failure":accepted,**details}
+    if unresolved or not _rtc_evidence(payload.get("no_gain_evidence")):
+        return {"status":"OPEN","strict_gain_or_failure":"RESEARCH_GAIN_OR_PRESERVATION_UNRESOLVED",**details}
+    return {"status":"NOOP","strict_gain_or_failure":"NO_STRICT_GAIN_FOUND",**details}
+
+
 # Verification and closure: C44-C48.
 def run_verification(program_id, payload):
     payload = _payload(payload)
@@ -353,6 +420,10 @@ def run_verification(program_id, payload):
         candidates=payload.get("candidates")
         if not isinstance(candidates,(list,tuple)) or any(not isinstance(c,dict) for c in candidates):
             return {"status":"OPEN","strict_gain_or_failure":"CANDIDATE_INVENTORY_REQUIRED"}
+        if "review_profile" in payload:
+            if payload["review_profile"] != _RTC_RESEARCH_PROFILE:
+                return {"status":"OPEN","strict_gain_or_failure":"UNKNOWN_REVIEW_PROFILE"}
+            return _rtc_research_review(payload, candidates)
         x=[c for c in candidates if c.get("strict_gain") is True and c.get("preserves") is True]
         unresolved=[c for c in candidates if c.get("strict_gain") is not False and c.get("preserves") is not False
                     and not (c.get("strict_gain") is True and c.get("preserves") is True)]
