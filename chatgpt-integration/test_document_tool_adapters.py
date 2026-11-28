@@ -280,7 +280,7 @@ class DocumentObservationTests(unittest.TestCase):
                          [{'operation':'replace','before':[1,2],'after':[1,2]}])
         self.assertIn('FULL_DOCUMENT_SEMANTIC_COVERAGE_OPEN',out['result']['open_objects'])
 
-    def test_mt_dispatches_actual_configured_pd_and_pdaudit_before_unbound_mta(self):
+    def test_mt_dispatches_configured_pd_pdaudit_and_mta_before_unbound_nested_mt(self):
         packet=self.packet()
         packet['open_coordinates']=['goal-difference']
         packet['document_observations']['observations'].append(
@@ -294,13 +294,17 @@ class DocumentObservationTests(unittest.TestCase):
         self.assertEqual(out.status,'OPEN')
         native=out.executions[0].result
         runs=native['semantic_stage_runs']
-        self.assertEqual([(r['tool_id'],r['status']) for r in runs[:3]],
-                         [('PD','RELATIVE_CLOSE'),('PDAudit','RELATIVE_CLOSE'),('MTA','OPEN')])
+        self.assertEqual([(r['tool_id'],r['status']) for r in runs[:4]],
+                         [('PD','RELATIVE_CLOSE'),('PDAudit','RELATIVE_CLOSE'),('MTA','RELATIVE_CLOSE'),('MT','OPEN')])
         for run in runs[:2]:
             self.assertEqual(run['native_invocation'],'RETURNED')
             self.assertEqual(run['configured']['executions'][0]['recurrence_engine'],'HF002')
             self.assertEqual(run['configured']['executions'][0]['status'],'RELATIVE_CLOSE')
             self.assertEqual(run['configured']['executions'][0]['result']['result']['minimal_sensitive'],{'x':((0,),)})
+        mta=runs[2]['configured']['executions'][0]
+        self.assertEqual(runs[2]['native_invocation'],'RETURNED')
+        self.assertEqual(mta['recurrence_engine'],'HF002')
+        self.assertEqual(mta['result']['result']['FactorBasis'],{'x':[['x']]})
         self.assertIn('goal-difference',native['open_objects'])
         self.assertIn('FULL_DOCUMENT_SEMANTIC_COVERAGE_OPEN',native['open_objects'])
         self.assertFalse(any(r['material'] for r in native['semantic_receipts']))
@@ -444,3 +448,64 @@ class FiniteArchitectureAdapterTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FiniteMTAFrameTests(unittest.TestCase):
+    def frame(self,rows,fields):
+        return {'cases':[{'id':str(i),'coordinates':dict(zip(fields,coords)),'result':r,'evidence':['e']} for i,(coords,r) in enumerate(rows)],'representations':{'r':fields}}
+
+    def test_minimal_projections_and_replay(self):
+        from document_tool_adapters import _finite_mta_frame
+        out=_finite_mta_frame(self.frame([((0,0,7),False),((1,1,7),True)],['x','y','z']),{'e':{'quote':'verified'}})
+        self.assertEqual(out['status'],'RELATIVE_CLOSE')
+        result=out['result']
+        self.assertEqual(result['FactorBasis'],{'r':[['x'],['y']]})
+        self.assertTrue(all(len(model['rows'])==2 for model in result['Model']['r']))
+        self.assertEqual(result['MaterialDeltas'],[])
+        self.assertTrue(result['VerificationObligations'])
+
+    def test_collapse_and_constant_models(self):
+        from document_tool_adapters import _finite_mta_frame
+        out=_finite_mta_frame(self.frame([((0,),0),((0,),1)],['x']),{})
+        self.assertEqual(out['status'],'OPEN')
+        self.assertEqual(out['result']['Residual'],{'r':[('0','1')]})
+        out=_finite_mta_frame(self.frame([((0,),1),((1,),1)],['x']),{})
+        self.assertEqual(out['status'],'RELATIVE_CLOSE')
+        self.assertEqual(out['result']['FactorBasis'],{'r':[[]]})
+
+    def test_invalid_evidence_and_resource_bounds(self):
+        from document_tool_adapters import _finite_mta_frame
+        with self.assertRaisesRegex(ValueError,'EVIDENCE'):
+            _finite_mta_frame(self.frame([((0,),0)],['x']),{'other':{}})
+        f=self.frame([((0,)*11,0)],list('abcdefghijk'))
+        self.assertEqual(_finite_mta_frame(f,{})['blocker'],'MTA_FINITE_FRAME_RESOURCE_LIMIT')
+        f=self.frame([((0,),0)],['x'])
+        f['cases'][0]['result']={'not':'scalar'}
+        self.assertEqual(_finite_mta_frame(f,{})['status'],'OPEN')
+
+    def test_against_independent_bruteforce_random_frames(self):
+        import itertools, random
+        from document_tool_adapters import _finite_mta_frame
+        rng=random.Random(317)
+        for _ in range(100):
+            fields=list('abcd')
+            rows=[(tuple(rng.randrange(2) for _ in fields),rng.randrange(3)) for _ in range(8)]
+            out=_finite_mta_frame(self.frame(rows,fields),{})
+            valid=[]
+            for n in range(5):
+                for subset in itertools.combinations(range(4),n):
+                    if any(set(p)<=set(subset) for p in valid):
+                        continue
+                    table={}
+                    ok=True
+                    for coords,result in rows:
+                        key=tuple(coords[i] for i in subset)
+                        if key in table and table[key]!=result:
+                            ok=False
+                            break
+                        table[key]=result
+                    if ok:
+                        valid.append(subset)
+            self.assertEqual({tuple(p) for p in out['result']['FactorBasis']['r']},
+                             {tuple(fields[i] for i in p) for p in valid})
+            self.assertEqual(out['status']=='RELATIVE_CLOSE',bool(valid))

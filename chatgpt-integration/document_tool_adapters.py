@@ -447,11 +447,123 @@ def _document_pd_frames(packet,observations,declared_open):
     return frames
 
 
+def _finite_mta_frame(frame, source_observations):
+    """Reconstruct a protected finite case model; never certify document meaning."""
+    from itertools import combinations
+    from math import isfinite
+    from mta import run_mta
+
+    if not isinstance(frame,dict):
+        raise ValueError('MTA_FRAME_MAPPING_REQUIRED')
+    rows=frame['cases']
+    representations=frame['representations']
+    if not isinstance(rows,list) or not rows or not isinstance(representations,dict) or not representations:
+        raise ValueError('MTA_CASES_AND_REPRESENTATIONS_REQUIRED')
+    if len(rows)>128 or len(representations)>4:
+        return {'status':'OPEN','blocker':'MTA_FINITE_FRAME_RESOURCE_LIMIT','result':None}
+    if not isinstance(source_observations,dict):
+        raise ValueError('MTA_SOURCE_OBSERVATIONS_MAPPING_REQUIRED')
+    seen=set()
+    def scalar(value):
+        return type(value) in (str,int,bool,type(None)) or type(value) is float and isfinite(value)
+    for row in rows:
+        if not isinstance(row,dict) or not isinstance(row.get('id'),str) or not row['id'].strip() or row['id'] in seen:
+            raise ValueError('MTA_UNIQUE_CASE_IDS_REQUIRED')
+        seen.add(row['id'])
+        if not isinstance(row.get('coordinates'),dict):
+            raise ValueError('MTA_CASE_COORDINATES_MAPPING_REQUIRED')
+        if not scalar(row['result']):
+            return {'status':'OPEN','blocker':'MTA_FINITE_SCALAR_LABELS_REQUIRED','result':None}
+        ids=row.get('evidence',[])
+        if source_observations and (not isinstance(ids,list) or not ids or
+                any(not isinstance(i,str) or i not in source_observations for i in ids) or len(set(ids))!=len(ids)):
+            raise ValueError('MTA_CASE_EVIDENCE_NOT_ADMITTED')
+    for name,fields in representations.items():
+        if not isinstance(name,str) or not name.strip() or not isinstance(fields,list) or not fields or any(not isinstance(f,str) or not f.strip() for f in fields) or len(set(fields))!=len(fields):
+            raise ValueError('MTA_UNIQUE_REPRESENTATION_FIELDS_REQUIRED')
+        if len(fields)>10:
+            return {'status':'OPEN','blocker':'MTA_FINITE_FRAME_RESOURCE_LIMIT','result':None}
+        for row in rows:
+            if any(f not in row['coordinates'] for f in fields):
+                raise ValueError('MTA_COORDINATE_NOT_PRESENT')
+            if any(not scalar(row['coordinates'][f]) for f in fields):
+                return {'status':'OPEN','blocker':'MTA_FINITE_SCALAR_COORDINATES_REQUIRED','result':None}
+
+    def generate(target,math,evidence,contract):
+        # Different outcomes must remain distinguishable. A zero support
+        # is a representation-collapse witness, not an empty successful model.
+        hypotheses={}
+        for name,fields in representations.items():
+            supports=set()
+            collapse=[]
+            for a,b in combinations(target,2):
+                if a['result']==b['result']:
+                    continue
+                mask=sum(1<<i for i,f in enumerate(fields) if a['coordinates'][f]!=b['coordinates'][f])
+                supports.add(mask)
+                if not mask:
+                    collapse.append((a['id'],b['id']))
+            hypotheses[name]={'difference_masks':sorted(supports),'collapse_witnesses':collapse}
+        return hypotheses
+
+    def select(target,hypotheses,math,evidence,contract):
+        # Enumerate all inclusion-minimal hitting sets of observed differences.
+        # No arbitrary tie-break turns one sufficient model into the unique one.
+        package={}
+        for name,fields in representations.items():
+            masks=hypotheses[name]['difference_masks']
+            minimal=[]
+            if 0 not in masks:
+                for mask in sorted(range(1<<len(fields)),key=lambda m:(m.bit_count(),m)):
+                    if all(mask & d for d in masks) and not any(mask & k==k for k in minimal):
+                        minimal.append(mask)
+            package[name]=[[f for i,f in enumerate(fields) if mask & (1<<i)] for mask in minimal]
+        return package
+
+    def reconstruct(target,hypotheses,package,math,evidence,contract):
+        models={}
+        opened=[]
+        if sum(map(len,package.values()))>64:
+            opened.append('MTA_FINITE_MODEL_INVENTORY_RESOURCE_LIMIT')
+        for name,projections in package.items():
+            if not projections:
+                opened.append('MTA_REPRESENTATION_COLLAPSE:'+name)
+            models[name]=[]
+            if 'MTA_FINITE_MODEL_INVENTORY_RESOURCE_LIMIT' in opened:
+                continue
+            for fields in projections:
+                # Independent replay: build the projected result function and
+                # check every original case, without using the difference masks.
+                groups={}
+                for row in target:
+                    key=tuple(row['coordinates'][f] for f in fields)
+                    if key not in groups:
+                        groups[key]={'coordinates':list(key),'result':row['result'],'case_ids':[]}
+                    group=groups[key]
+                    if group['result']!=row['result']:
+                        opened.append('MTA_RECONSTRUCTION_CONFLICT:'+name)
+                    group['case_ids'].append(row['id'])
+                if any(groups[tuple(row['coordinates'][f] for f in fields)]['result']!=row['result'] for row in target):
+                    opened.append('MTA_RECONSTRUCTION_MISMATCH:'+name)
+                models[name].append({'fields':fields,'rows':list(groups.values())})
+        return {'Model':models,'Findings':{'minimal_sufficient_projections':package},
+                'FactorBasis':package,'Residual':{n:v['collapse_witnesses'] for n,v in hypotheses.items() if v['collapse_witnesses']},
+                'MaterialDeltas':[],'DiscoveryDeltas':[],'NewOrChangedObjects':[],
+                'Evidence':{'case_ids':[row['id'] for row in target],'source_observations':source_observations},
+                'Coverage':{'scope':'EXPLICIT_FINITE_CASE_RECONSTRUCTION_ONLY','case_count':len(target),'representations':list(representations)},
+                'VerificationObligations':['document-level semantic admission and completeness not established'],
+                'OPEN':list(dict.fromkeys(opened))}
+
+    return run_mta(rows,{},source_observations,{'scope':'FINITE_CASE_RESULT_FUNCTION'},
+                   generate_structural_hypotheses=generate,select_analysis_package=select,
+                   reconstruct_protected_model=reconstruct)
+
+
 def _document_pd_stage_executor(packet,frames,observations,runs):
     """Execute the available mandatory stages via their real configured route."""
     from direct_tool_command_gateway import execute_direct_tool_commands
     def resolve_stage(tool_id,object_id,state):
-        if tool_id not in ('PD','PDAudit') or object_id not in frames:
+        if tool_id not in ('PD','PDAudit','MTA') or object_id not in frames:
             runs.append({'object_id':object_id,'tool_id':tool_id,'status':'OPEN',
                          'native_invocation':'NOT_INVOKED','blocker':'MT_STAGE_PROVIDER_OR_OBJECT_FRAME_REQUIRED'})
             return state,'OPEN',False
@@ -460,9 +572,22 @@ def _document_pd_stage_executor(packet,frames,observations,runs):
         stage_packet={'pd_frame':frame,'mt_packet_sha256':digest(packet),'object_id':object_id,
                       'source_observations':{i:observations[i] for i in evidence_ids}}
         stage_digest=digest(stage_packet)
+        def mta_adapter(current,plan):
+            out=_finite_mta_frame(frame,stage_packet['source_observations'])
+            invoked=out.get('result') is not None
+            status=out['status']
+            return {'status':status,'result':out,
+                    'execution_truth':'IMPLEMENTATION_EXECUTED' if status=='RELATIVE_CLOSE' else status,
+                    'material_delta':False,'evidence':(['native:mta.run_mta'] if invoked else [])+[f'packet-sha256:{stage_digest}'],
+                    'blocker':out.get('blocker') or ('MTA_FINITE_RECONSTRUCTION_OPEN' if status=='OPEN' else None),
+                    'adapter_provenance':{'native_invocation':'RETURNED' if invoked else 'NOT_INVOKED',
+                                          'provider_binding':'MTA','semantic_coverage':'BOUNDED_NOT_CERTIFIED'}}
         try:
+            adapters=builtin_adapters(stage_packet,stage_digest)
+            if tool_id=='MTA':
+                adapters['MTA']=mta_adapter
             batch=execute_direct_tool_commands([tool_id],
-                state={'packet_sha256':stage_digest},adapters=builtin_adapters(stage_packet,stage_digest))
+                state={'packet_sha256':stage_digest},adapters=adapters)
         except (KeyError,ValueError,TypeError,IndexError) as exc:
             runs.append({'object_id':object_id,'tool_id':tool_id,'status':'BLOCKED',
                          'native_invocation':'UNKNOWN','blocker':f'{type(exc).__name__}:{exc}',
@@ -475,7 +600,7 @@ def _document_pd_stage_executor(packet,frames,observations,runs):
             e=batch.executions[0]
             provenance=(e.adapter_provenance or {}).get('adapter_provenance',{})
             receipt['native_invocation']=provenance.get('native_invocation','UNKNOWN')
-            native_entry='native:pd.run_pd' if tool_id=='PD' else 'native:pd_audit.run_pd_audit'
+            native_entry={'PD':'native:pd.run_pd','PDAudit':'native:pd_audit.run_pd_audit','MTA':'native:mta.run_mta'}[tool_id]
             if (batch.status=='EXECUTED' and e.tool_id==tool_id and e.status=='RELATIVE_CLOSE'
                     and e.binding.get('invocation_profile')=='FULL_CONFIGURED_HF2_V1'
                     and e.recurrence_engine=='HF002' and e.recurrence_status=='RELATIVE_CLOSE'
