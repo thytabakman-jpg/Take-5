@@ -1,1 +1,1 @@
-Refresh verified runtime after adding source-bound MT/GOAL document observation adapter.
+Refresh verified runtime for Local File Renamer 4.2 audit, 2026-12-02; current main dfb9a41d3687e10a2b24143c29c5ceb3a87165ff.
