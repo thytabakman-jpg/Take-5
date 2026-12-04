@@ -1,0 +1,96 @@
+name: Compile real target trial
+on:
+  push:
+    branches: [compile-real-target-trial]
+permissions:
+  contents: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b473a4efece358ecec7776b9780eeff33a6ba3bf
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Execute and independently verify real tracked receipt consolidation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -r requirements-dev.txt
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys, urllib.parse
+          sys.path.insert(0, "runtime")
+          from compile_group_adapter import frontier, prepare_group, verify_group
+          repo = "thytabakman-jpg/Take-5"
+          revision = "b473a4efece358ecec7776b9780eeff33a6ba3bf"
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          assert git("rev-parse", "HEAD").decode().strip() == revision
+          prefix = "artifacts/improvecore/"
+          keep = prefix + "IMPROVECORE_SELF_STUDY_104_RECEIPT_2026-09-26.md"
+          candidates = [prefix + "IMPROVECORE_RUN_107_RECEIPT_2026-09-26.md", prefix + "IMPROVECORE_CURRENT_CHAT_RUN_103_RECEIPT_2026-09-26.md"]
+          entries = git("ls-tree", "-rz", revision).split(b"\0")
+          tracked = []
+          for entry in entries:
+              if not entry: continue
+              meta, name = entry.split(b"\t", 1)
+              mode, kind, oid = meta.decode().split()
+              if kind != "blob" or mode == "120000":
+                  raise RuntimeError("Nonregular tracked entry requires manual review: " + name.decode())
+              tracked.append((name.decode(), oid))
+          refs = {p: [] for p in candidates}
+          tokens = {p: [p.lower().encode(), pathlib.Path(p).name.lower().encode(), pathlib.Path(p).stem.lower().encode(), urllib.parse.quote(p, safe="").lower().encode()] for p in candidates}
+          for name, oid in tracked:
+              raw = pathlib.Path(name).read_bytes()
+              for p in candidates:
+                  if name != p and any(t in raw.lower() for t in tokens[p]):
+                      refs[p].append(name)
+          print("Repository-wide reference scan:", json.dumps(refs))
+          old = next((p for p in candidates if not refs[p]), None)
+          assert old, "All actual historical candidates have incoming references; no deletion authorized"
+          a, b = repo + ":" + old, repo + ":" + keep
+          before = {k: git("show", revision + ":" + p).decode("utf-8") for k,p in [(b,keep),(a,old)]}
+          assert before[b] and before[a] and before[b] != before[a]
+          authority = "User-authorized PR 292 real-target trial; isolated evidence branch only; no main mutation"
+          packet = dict(authority=authority, revision=revision, before=before, survivor=b, moves={a:b})
+          assert frontier([dict(id="real-receipts",authority=authority)], ["real-receipts:discovered"])["ready"] == ["real-receipts:prepare"]
+          p = prepare_group(packet)
+          after = p["after"]
+          assert after == {b: before[b] + "\n\n" + before[a]}, "Unexpected nonexact transformation"
+          assert p["working_closure"]["status"] == "CLOSED"
+          assert frontier([dict(id="real-receipts",authority=authority)], ["real-receipts:discovered","real-receipts:prepare","real-receipts:reconstructed"])["ready"] == ["real-receipts:verify"]
+          offsets = {b:0,a:len((before[b]+"\n\n").encode("utf-16-le"))//2}
+          dispositions = {u["id"]:dict(kind="exact",target=b,start=offsets[u["source"]]+u["start"],end=offsets[u["source"]]+u["end"]) for u in p["decomposition"]["units"]}
+          verify_packet = dict(**packet, after=after, decomposition=p["decomposition"], dispositions=dispositions, retire=[a], allowedChanges=[b], sourceRevisions={repo:revision}, requireProvenance=True, scopeReview={"complete":True,"evidence":f"All {len(tracked)} tracked blobs scanned for retired path and basename/stem; no inbound mentions. Both historical sources stay in the same directory, and exact byte concatenation independently checked. Scope: isolated repository snapshot only."})
+          v = verify_group(verify_packet)
+          assert v["verification"]["status"] == "READY_FOR_PUBLICATION", json.dumps(v["verification"]["issues"])
+          provenance = json.dumps(v["verification"]["provenance"], ensure_ascii=False, separators=(",",":"))
+          assert hashlib.sha256(provenance.encode()).hexdigest() == v["verification"]["provenanceDigest"]
+          pathlib.Path(keep).write_bytes(after[b].encode("utf-8"))
+          pathlib.Path(old).unlink()
+          receipt = "provenance/COMPILE_REAL_TARGET_TRIAL.json"
+          assert not pathlib.Path(receipt).exists()
+          pathlib.Path(receipt).write_bytes(provenance.encode("utf-8"))
+          subprocess.run(["git","add","--",keep,old,receipt],check=True)
+          changed = set(git("diff","--cached","--name-only","-z").decode().strip("\0").split("\0"))
+          assert changed == {keep,old,receipt}, changed
+          subprocess.run(["git","-c","user.name=github-actions[bot]","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com","commit","-m","Verify real historical receipt consolidation on isolated trial branch"],check=True)
+          result = git("rev-parse","HEAD").decode().strip()
+          ref = "refs/heads/compile-real-target-result"
+          subprocess.run(["git","push","--force-with-lease="+ref+":","origin","HEAD:"+ref],check=True)
+          subprocess.run(["git","fetch","origin",ref],check=True)
+          published = git("rev-parse","FETCH_HEAD").decode().strip()
+          assert published == result
+          assert git("show",published+":"+keep) == before[b].encode()+b"\n\n"+before[a].encode()
+          assert subprocess.run(["git","cat-file","-e",published+":"+old],capture_output=True).returncode != 0
+          stored = git("show",published+":"+receipt).decode()
+          assert stored == provenance
+          published_map = {b:git("show",published+":"+keep).decode("utf-8")}
+          post = verify_group(dict(**verify_packet, publication={"revision":published,"baseDigest":v["verification"]["beforeDigest"],"files":published_map}, provenanceStorage={"reference":"https://github.com/"+repo+"/blob/"+published+"/"+receipt,"text":stored}))
+          assert post["verification"]["status"] == "PUBLISHED_SNAPSHOT_MATCHED", json.dumps(post["verification"]["issues"])
+          print("PUBLISHED_SNAPSHOT_MATCHED", published, keep, old, v["verification"]["provenanceDigest"])
+          PY
