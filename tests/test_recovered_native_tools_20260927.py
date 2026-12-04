@@ -165,3 +165,40 @@ def test_bias_perturbation_empty_inventory_remains_open():
         semantics_equivalent=lambda *_:True,result_equivalent=lambda a,b:a==b)
     assert out["status"]=="OPEN"
     assert out["blocker"]=="BIAS_PERTURBATION_INVENTORY_REQUIRED"
+
+def test_rtc_research_profile_requires_evidence_and_complete_preservation():
+    from copy import deepcopy
+    def reviews(ids):
+        return [{"id": i, "status": "REVIEWED", "evidence": ["source and specific analysis"]} for i in ids]
+    candidate = {"id":"stronger","strict_gain":True,"preserves":True,
+                 "preservation_review":[{"id":"K1","status":"PRESERVED","evidence":["same proposition"]}],
+                 "gain_review":[{"id":"G1","claim":"new consequence","baseline_comparison":"not in baseline","evidence":["derivation"]}],
+                 "candidate_reviews":reviews(("consequence_recursion","validity","intellectual_density","anti_defensiveness"))}
+    payload = {"review_profile":"research_ceiling_v1","target_revision":"snapshot",
+               "protected_baseline":[{"id":"K1","claim":"prior result","source":"prior approved revision"}],
+               "baseline_reviews":reviews(("historical_reconstruction","strongest_baseline","cross_object_research","scholarship")),
+               "candidates":[candidate]}
+    out = raise_the_ceiling(payload)
+    assert out["status"] == "ACCEPT" and out["evidence_status"] == "STRUCTURAL_ADMISSION_ONLY"
+    for field in ("preservation_review","gain_review","candidate_reviews"):
+        broken = deepcopy(payload)
+        del broken["candidates"][0][field]
+        assert raise_the_ceiling(broken)["status"] == "OPEN"
+    broken = deepcopy(payload)
+    broken["protected_baseline"].append({"id":"K2","claim":"another result","source":"prior revision"})
+    assert raise_the_ceiling(broken)["status"] == "OPEN"
+    broken = deepcopy(payload)
+    broken["candidates"][0]["preservation_review"][0]["status"] = "REGRESSED"
+    assert raise_the_ceiling(broken)["status"] == "OPEN"
+    broken["no_gain_evidence"] = ["documented rejected alternative search"]
+    assert raise_the_ceiling(broken)["status"] == "NOOP"
+    broken = deepcopy(payload)
+    broken["baseline_reviews"].pop()
+    assert raise_the_ceiling(broken)["status"] == "OPEN"
+    broken = deepcopy(payload)
+    broken["candidates"] = []
+    assert raise_the_ceiling(broken)["status"] == "OPEN"
+    broken["no_gain_evidence"] = ["reviewed candidates and exhausted documented search"]
+    assert raise_the_ceiling(broken)["status"] == "NOOP"
+    assert raise_the_ceiling({"review_profile":"unknown","candidates":[]})["status"] == "OPEN"
+

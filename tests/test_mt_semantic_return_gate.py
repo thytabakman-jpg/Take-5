@@ -172,3 +172,52 @@ def test_open_or_successful_stage_can_admit_real_partial_progress():
             assert out.status=="CLOSED_RELATIVE" and out.rounds==2
             assert out.mt_result is True
             assert initial=={"nested":{"resolved":False}}
+
+
+from semantic_resolution_pipeline import MANDATORY_STAGES
+
+
+def test_typed_residual_dispatch_and_unknown_open():
+    calls=[]
+    def execute(tool,obj,state):
+        calls.append(tool)
+        return state,'RELATIVE_CLOSE',False
+    out=run_semantic_pass({},['x'],execute_stage=execute,
+        detect_residuals=lambda state,obj:['STRUCTURE_OPEN','REALITY_OPEN','NOVELTY_OPEN'])
+    assert calls==[x[0] for x in MANDATORY_STAGES]+['Architecture','C15']
+    assert out.open_objects==('x',)
+    assert out.unresolved_residuals==(('x','REALITY_OPEN'),)
+
+
+def test_failed_conditional_preserves_later_residuals():
+    calls=[]
+    def execute(tool,obj,state):
+        calls.append(tool)
+        return state,'OPEN' if tool=='Architecture' else 'RELATIVE_CLOSE',False
+    out=run_semantic_pass({},['x'],execute_stage=execute,
+        detect_residuals=lambda state,obj:['STRUCTURE_OPEN','NOVELTY_OPEN'])
+    assert calls==[x[0] for x in MANDATORY_STAGES]+['Architecture']
+    assert out.unresolved_residuals==(('x','STRUCTURE_OPEN'),('x','NOVELTY_OPEN'))
+
+
+def test_detect_residuals_after_mandatory_material_progress():
+    def execute(tool,obj,state):
+        if tool=='PD':
+            return {'derived':True},'RELATIVE_CLOSE',True
+        return state,'RELATIVE_CLOSE',False
+    out=run_semantic_pass({},['x'],execute_stage=execute,
+        detect_residuals=lambda state,obj:['STRUCTURE_OPEN'] if state['derived'] else [])
+    assert out.receipts[-1].tool_id=='Architecture' and not out.open_objects
+
+
+def test_round_exhaustion_preserves_unrechecked_objects():
+    out=run_mt_with_before_return_gate({},run_mt=lambda s:(s,0),
+        detect_black_boxes=lambda *_:['x'],execute_stage=lambda *args:({'changed':True},'RELATIVE_CLOSE',True),max_rounds=1)
+    assert out.status=='OPEN' and out.open_objects==('x',)
+
+
+def test_mt_passes_typed_residuals_to_native_pipeline():
+    out=run_mt_with_before_return_gate({},run_mt=lambda s:(s,'observed'),
+        detect_black_boxes=lambda *_:['x'],execute_stage=lambda t,o,s:(s,'RELATIVE_CLOSE',False),
+        detect_residuals=lambda s,result,obj:['REALITY_OPEN'] if result=='observed' else [])
+    assert out.status=='OPEN' and out.unresolved_residuals==(('x','REALITY_OPEN'),)

@@ -23,7 +23,7 @@ function snapshot(files) {
   return digest(JSON.stringify(entries));
 }
 function verify(input){
-  const {before,after,decomposition,dependencyReport,dispositions={},retire=[],allowedChanges=[],scopeReview,publication,sourceRevisions={},requireProvenance=false,provenanceStorage,inventoryReports=[]}=input;
+  const {before,after,decomposition,dependencyReport,dispositions={},retire=[],allowedChanges=[],scopeReview,publication,sourceRevisions={},requireProvenance=false,provenanceStorage,inventoryReports=[],semanticEvidence={}}=input;
   const beforeDigest=snapshot(before),afterDigest=snapshot(after),issues=[],semantic=[],autoExact=[],mechanicalEdits=[],provenanceRecords=[],inventoryEdits=new Set();
   if(!decomposition||decomposition.sourceDigest!==beforeDigest)issues.push("DECOMPOSITION_STALE_OR_MISSING");
   if(!dependencyReport||dependencyReport.mode!=="audit"||dependencyReport.beforeDigest!==beforeDigest||dependencyReport.afterDigest!==afterDigest||dependencyReport.status!=="SUPPORTED_REFERENCES_VERIFIED"||dependencyReport.issues?.length!==0)issues.push("DEPENDENCY_AUDIT_OPEN_OR_STALE");
@@ -40,6 +40,21 @@ function verify(input){
   for(const id of Object.keys(before))if(before[id]!==after[id]&&!sourceKeys.has(JSON.stringify([id,false]))){if(!retired.has(id)&&typeof after[id]==="string"&&(dependencyReport?.edits?.[id]===after[id]||inventoryEdits.has(id)))mechanicalEdits.push(id);else issues.push("UNDECOMPOSED_CHANGED_SOURCE:"+id);}
   for(const id of decomposition?.targets||[])if(!sourceKeys.has(JSON.stringify([id,false])))issues.push("UNDECOMPOSED_SELECTED_SOURCE:"+id);
   for(const id of Object.keys(historical))if(!sourceKeys.has(JSON.stringify([id,true])))issues.push("UNDECOMPOSED_HISTORY:"+id);
+  // A disposition is a proposed representation, not its independent verification.
+  // Source coverage and evidence binding can be computed; meaning and evaluator
+  // independence cannot. The host must authenticate the independent review.
+  function checkSemantic(u,d,target){
+    const e=semanticEvidence[u.id];
+    if(!e||e.beforeDigest!==beforeDigest||e.afterDigest!==afterDigest||e.target!==d.target||e.start!==d.start||e.end!==d.end||e.sourceDigest!==digest(u.text)||e.targetDigest!==digest(target.slice(d.start,d.end))||e.finding!=="PRESERVED")return false;
+    const nonempty=x=>typeof x==="string"&&!!x.trim();
+    if(!nonempty(e.reviewer)||!nonempty(e.independentReviewer)||e.reviewer.trim()===e.independentReviewer.trim()||!nonempty(e.reviewReference)||!Array.isArray(e.segments)||!e.segments.length)return false;
+    let cursor=0;
+    for(const s of e.segments){
+      if(!s||!Number.isInteger(s.sourceStart)||!Number.isInteger(s.sourceEnd)||!Number.isInteger(s.targetStart)||!Number.isInteger(s.targetEnd)||s.sourceStart<cursor||s.sourceEnd<=s.sourceStart||s.sourceEnd>u.text.length||s.targetStart<d.start||s.targetEnd<=s.targetStart||s.targetEnd>d.end||u.text.slice(cursor,s.sourceStart).trim()||s.sourceQuote!==u.text.slice(s.sourceStart,s.sourceEnd)||s.targetQuote!==target.slice(s.targetStart,s.targetEnd)||!nonempty(s.sourceQuote)||!nonempty(s.targetQuote)||!nonempty(s.correspondence))return false;
+      cursor=s.sourceEnd;
+    }
+    return !u.text.slice(cursor).trim();
+  }
   let exact=0,reviewed=0;
   for(const u of units){
     if(ids.has(u.id)){issues.push("DUPLICATE_UNIT_ID:"+u.id);continue;}ids.add(u.id);
@@ -56,7 +71,10 @@ function verify(input){
       const target=after[d.target];if(typeof target!=="string"||!Number.isInteger(d.start)||!Number.isInteger(d.end)||d.start<0||d.end<=d.start||d.end>target.length){issues.push("INVALID_TARGET_SPAN:"+u.id);continue;}
       const span=target.slice(d.start,d.end);
       if(d.kind==="exact"){if(span!==u.text)issues.push("EXACT_MISMATCH:"+u.id);else exact++;}
-      else if(typeof d.rationale==="string"&&d.rationale.trim()&&d.reviewed===true){reviewed++;semantic.push(u.id);}else issues.push("SEMANTIC_REVIEW_REQUIRED:"+u.id);
+      else if(typeof d.rationale==="string"&&d.rationale.trim()&&d.reviewed===true){
+        if(!checkSemantic(u,d,target))issues.push("INDEPENDENT_SEMANTIC_EVIDENCE_REQUIRED:"+u.id);
+        else{reviewed++;semantic.push(u.id);record.semanticEvidence=semanticEvidence[u.id];}
+      }else issues.push("SEMANTIC_REVIEW_REQUIRED:"+u.id);
     }else if(d.kind==="authorized-removal"&&d.reviewed===true&&typeof d.authorization==="string"&&d.authorization.trim()&&typeof d.rationale==="string"&&d.rationale.trim()){reviewed++;semantic.push(u.id);}
     else if(d.kind==="historical"&&u.historical&&d.reviewed===true&&typeof d.reference==="string"&&/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\//i.test(d.reference)&&typeof d.rationale==="string"&&d.rationale.trim()){reviewed++;semantic.push(u.id);}
     else issues.push("UNSUPPORTED_DISPOSITION:"+u.id);
@@ -65,13 +83,13 @@ function verify(input){
   for(const id of Object.keys(before))if(!(id in after)){if(!retired.has(id))issues.push("UNAUTHORIZED_DELETION:"+id);}else if(before[id]!==after[id]&&!allowed.has(id))issues.push("UNAUTHORIZED_EDIT:"+id);
   for(const id of Object.keys(after))if(!(id in before)&&!allowed.has(id))issues.push("UNAUTHORIZED_CREATION:"+id);
   for(const id of retired){if(!(id in before)||id in after)issues.push("RETIREMENT_NOT_REALIZED:"+id);}
-  const provenance={version:1,beforeDigest,sourceRevisions:Object.fromEntries(Object.entries(sourceRevisions).sort()),sourceIdentities:sources.map(s=>({source:s.source,historical:s.historical,digest:s.digest})),retire:[...retired].sort(),records:provenanceRecords.filter(q=>q.historical||retired.has(q.source)||before[q.source]!==after[q.source]),mechanicalEdits:mechanicalEdits.map(id=>({source:id,kind:inventoryEdits.has(id)?"typed-inventory":"reference-only",beforeDigest:digest(before[id]),afterDigest:digest(after[id])})),relationshipReviews:dependencyReport?.reviewedRelationships||[]};
+  const provenance={version:1,beforeDigest,sourceRevisions:Object.fromEntries(Object.entries(sourceRevisions).sort()),sourceIdentities:sources.map(s=>({source:s.source,historical:s.historical,digest:s.digest})),retire:[...retired].sort(),records:provenanceRecords.filter(q=>q.historical||retired.has(q.source)||before[q.source]!==after[q.source]),mechanicalEdits:mechanicalEdits.map(id=>({source:id,kind:inventoryEdits.has(id)?"typed-inventory":"reference-only",beforeDigest:digest(before[id]),afterDigest:digest(after[id])})),relationshipReviews:dependencyReport?.reviewedRelationships||[],unsupportedReviews:dependencyReport?.reviewedUnsupported||[],repositoryRefs:dependencyReport?.repositoryRefs||{}};
   const provenanceText=JSON.stringify(provenance),provenanceDigest=digest(provenanceText);
   if(requireProvenance){for(const id of new Set([...retired,...provenance.records.filter(q=>!q.historical).map(q=>q.source),...mechanicalEdits])){const repo=id.slice(0,id.indexOf(":"));if(!/^[0-9a-f]{40}$/i.test(sourceRevisions[repo]||""))issues.push("SOURCE_REVISION_REQUIRED:"+repo);}
     if(publication&&(!provenanceStorage||typeof provenanceStorage.reference!=="string"||!provenanceStorage.reference.trim()||provenanceStorage.text!==provenanceText))issues.push("DURABLE_PROVENANCE_NOT_VERIFIED");}
   let status=issues.length?"OPEN":"READY_FOR_PUBLICATION";
   if(publication){if(typeof publication.revision!=="string"||!(/^[0-9a-f]{40}$/i.test(publication.revision))||publication.baseDigest!==beforeDigest||snapshot(publication.files)!==afterDigest)issues.push("PUBLICATION_MISMATCH");status=issues.length?"OPEN":"PUBLISHED_SNAPSHOT_MATCHED";}
-  return {status,beforeDigest,afterDigest,issues,exact,reviewed,semantic,autoExact,mechanicalEdits,provenance,provenanceDigest,limitations:["Semantic decisions and scope/functional evidence are supplied by the reviewer, not proven by this tool.","Published snapshot identity must be independently retrieved from the repository."]};
+  return {status,beforeDigest,afterDigest,issues,exact,reviewed,semantic,autoExact,mechanicalEdits,provenance,provenanceDigest,semanticAssurance:provenanceRecords.some(q=>q.semanticEvidence)?"HOST_REVIEW_EVIDENCE_ADMITTED_NOT_SEMANTIC_PROOF":semantic.length?"OTHER_NONEXACT_DISPOSITIONS_REVIEWED":"NO_ADMITTED_NONEXACT_DISPOSITIONS",limitations:["Semantic decisions and scope/functional evidence are supplied by the reviewer, not proven by this tool. Independent reviewer identity and the review artifact must be authenticated by the host.","Published snapshot identity must be independently retrieved from the repository."]};
 }
 export { digest, snapshot, verify };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -121,9 +121,9 @@ def cyclic_components(dependencies):
 def static_source_relationships(sources):
     """Extract bounded explicit references between exact selected source paths.
 
-    Python import-name matches are possible channels, not proof of resolution
-    or execution. Markdown covers simple relative inline links only. Missing
-    references, dynamic imports and semantic dependencies remain uncertified.
+    Import matches are possible channels, not proof of resolution or execution.
+    Simple relative inline and explicit reference-style Markdown links are
+    supported. Outside-basis targets are unresolved, not proven broken.
     """
     import ast
     import posixpath
@@ -135,10 +135,40 @@ def static_source_relationships(sources):
     for path in paths:
         if path.endswith('.py'):
             name=path[:-3].replace('/','.')
-            for alias in {name,name.rsplit('.',1)[-1]}:
+            aliases={name,name.rsplit('.',1)[-1]}
+            if name.endswith('.__init__'):
+                aliases.add(name[:-len('.__init__')])
+            for alias in aliases:
                 modules.setdefault(alias,set()).add(path)
     references=[]
     unresolved=[]
+
+    def record(path,line,token,targets,kind,missing,ambiguous):
+        if len(targets)==1:
+            references.append({'source':path,'target':next(iter(targets)),
+                'kind':kind,'line':line,'token':token})
+        else:
+            row={'source':path,'reason':ambiguous if targets else missing,
+                 'line':line,'token':token}
+            if targets:
+                row['candidates']=sorted(targets)
+            unresolved.append(row)
+
+    def markdown_target(path,line,token,kind):
+        try:
+            url=urlsplit(token)
+        except ValueError:
+            unresolved.append({'source':path,'reason':'MARKDOWN_URL_INVALID','line':line,'token':token})
+            return
+        if url.scheme or url.netloc or not url.path or url.path.startswith('/'):
+            return
+        target=posixpath.normpath(posixpath.join(posixpath.dirname(path),unquote(url.path)))
+        record(path,line,token,{target} & paths,kind,
+               'MARKDOWN_TARGET_OUTSIDE_SELECTED_BASIS','AMBIGUOUS_MARKDOWN_TARGET')
+
+    def label_key(value):
+        return ' '.join(value.split()).casefold()
+
     for path,body in sorted(sources.items()):
         if path.endswith('.py'):
             try:
@@ -151,18 +181,27 @@ def static_source_relationships(sources):
                     names=[alias.name for alias in node.names]
                 elif isinstance(node,ast.ImportFrom) and node.level==0 and node.module:
                     names=[node.module]
+                elif isinstance(node,ast.ImportFrom) and node.level:
+                    package=path.split('/')[:-1]
+                    up=node.level-1
+                    names=[node.module] if node.module else [alias.name for alias in node.names]
+                    for name in names:
+                        token='.'*node.level+name
+                        prefix=package[:len(package)-up] if up<len(package) else []
+                        base='/'.join(prefix+name.split('.'))
+                        targets={base+'.py',base+'/__init__.py'} & paths if prefix and name!='*' else set()
+                        record(path,node.lineno,token,targets,'PYTHON_RELATIVE_IMPORT_MATCH',
+                               'RELATIVE_IMPORT_OUTSIDE_SELECTED_BASIS','AMBIGUOUS_RELATIVE_IMPORT')
+                    continue
                 else:
                     continue
                 for name in names:
-                    targets=modules.get(name,set())
-                    if len(targets)==1:
-                        references.append({'source':path,'target':next(iter(targets)),
-                            'kind':'PYTHON_IMPORT_NAME_MATCH','line':node.lineno,'token':name})
-                    elif len(targets)>1:
-                        unresolved.append({'source':path,'reason':'AMBIGUOUS_IMPORT_NAME',
-                                           'line':node.lineno,'token':name,'candidates':sorted(targets)})
+                    record(path,node.lineno,name,modules.get(name,set()),'PYTHON_IMPORT_NAME_MATCH',
+                           'IMPORT_OUTSIDE_SELECTED_BASIS','AMBIGUOUS_IMPORT_NAME')
         elif path.lower().endswith(('.md','.markdown')):
             fence=None
+            definitions={}
+            visible_lines=[]
             for lineno,line in enumerate(body.splitlines(),1):
                 fence_match=re.match(r'^\s{0,3}([\x60~]{3,})',line)
                 if fence_match and len(set(fence_match.group(1)))==1:
@@ -172,22 +211,30 @@ def static_source_relationships(sources):
                     elif marker[0]==fence[0] and len(marker)>=len(fence):
                         fence=None
                     continue
-                if fence is not None:
+                if fence is not None or line.startswith(('    ','\t')):
                     continue
-                # Exclude simple inline code and images; parse only explicit links.
                 visible=re.sub(r'(\x60+).*?\1','',line)
-                for match in re.finditer(r'(?<!!)\[[^\]\n]*\]\((<[^>\n]+>|[^\s()\n]+)\)',visible):
-                    token=match.group(1).strip('<>')
-                    try:
-                        url=urlsplit(token)
-                    except ValueError:
-                        continue
-                    if url.scheme or url.netloc or not url.path or url.path.startswith('/'):
-                        continue
-                    target=posixpath.normpath(posixpath.join(posixpath.dirname(path),unquote(url.path)))
-                    if target in paths:
-                        references.append({'source':path,'target':target,'kind':'MARKDOWN_RELATIVE_LINK',
-                                           'line':lineno,'token':token})
+                definition=re.match(r'^ {0,3}\[([^\]\n]+)\]:\s*(<[^>\n]+>|[^\s()\n]+)(?:\s+.*)?$',visible)
+                if definition:
+                    definitions.setdefault(label_key(definition.group(1)),set()).add(definition.group(2).strip('<>'))
+                else:
+                    visible_lines.append((lineno,visible))
+            for lineno,visible in visible_lines:
+                inline=r'(?<!!)(?<!\\)\[[^\]\n]*\]\((<[^>\n]+>|[^\s()\n]+)\)'
+                for match in re.finditer(inline,visible):
+                    markdown_target(path,lineno,match.group(1).strip('<>'),'MARKDOWN_RELATIVE_LINK')
+                visible=re.sub(inline,'',visible)
+                for match in re.finditer(r'(?<!!)(?<!\\)\[([^\]\n]+)\]\[([^\]\n]*)\]',visible):
+                    key=label_key(match.group(2) or match.group(1))
+                    tokens=definitions.get(key,set())
+                    if len(tokens)==1:
+                        markdown_target(path,lineno,next(iter(tokens)),'MARKDOWN_REFERENCE_LINK')
+                    else:
+                        row={'source':path,'line':lineno,'token':key,
+                             'reason':'AMBIGUOUS_MARKDOWN_DEFINITION' if tokens else 'MARKDOWN_DEFINITION_UNRESOLVED'}
+                        if tokens:
+                            row['candidates']=sorted(tokens)
+                        unresolved.append(row)
         else:
             unresolved.append({'source':path,'reason':'UNSUPPORTED_SOURCE_FORMAT'})
     return {'references':sorted(references,key=lambda r:(r['source'],r['line'],r['target'],r['kind'])),
