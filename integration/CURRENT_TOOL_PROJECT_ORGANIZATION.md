@@ -4,7 +4,7 @@ Date: 2026-09-27
 Status: CURRENT / VALIDATED THROUGH PR #166
 Authority: projects/tool-system/
 
-**Inventory readback (2026-10-10, America/Toronto):** 95 current tool packages, 45 historical/variant packages, 140 packages total, and 5,040 coverage pages from the checked tree. The 93-tool PR #166 native sweep below remains an exact **historical** execution result; it is not evidence that its 92 native runs covered later-admitted tools. [Live index](../projects/tool-system/TOOL_INDEX.md) · [source ownership](../projects/tool-system/AUTHORITY_REGISTRY.md).
+**Inventory readback (2026-10-10, America/Toronto):** 95 current tool packages, 45 historical/variant packages, 140 packages total, and 5,040 coverage pages from the checked tree (historical physical layout). The [2026-10-19 migration revision](../projects/tool-system/CURRENT_STATE.md) records 5,040 reserved logical coordinates and zero numbered physical placeholder pages after retirement of 4,896 empty templates. The 93-tool PR #166 native sweep below remains an exact **historical** execution result; it is not evidence that its 92 native runs covered later-admitted tools. [Live index](../projects/tool-system/TOOL_INDEX.md) · [source ownership](../projects/tool-system/AUTHORITY_REGISTRY.md).
 
 ## Contents
 
@@ -22,12 +22,14 @@ The tool/ICC ecosystem uses a non-destructive project-package architecture.
 Current configured tools: 95.
 Recovered/historical/unresolved ICC/IC variants: 45.
 Total object packages: 140.
-Scope x ModeFace coverage pages: 5,040.
+Scope x ModeFace logical coverage coordinates: 5,040 (2026-10-19 readback; consult the owner and validators for current counts).
 
 Every package separately owns package-local current state, authority routing,
 identity routing, source map, open questions, change control, regression contract,
-append-only decisions/lessons/evidence/runs/history, and one page per coverage
-coordinate.
+append-only decisions/lessons/evidence/runs/history, and independently addressable
+logical coverage coordinates. Unpopulated coordinates may share a package manifest;
+actual coordinate-specific evidence remains independently addressable and append-only,
+as specified in the [governing goal](../projects/tool-system/GOAL.md).
 
 The tool-system project itself now also exposes every native ProjectManager
 coordinate, including separate goal, stakeholders, schedule, resources, and
