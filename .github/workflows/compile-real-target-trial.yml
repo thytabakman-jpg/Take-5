@@ -50,8 +50,27 @@ jobs:
                   if name != p and any(t in raw.lower() for t in tokens[p]):
                       refs[p].append(name)
           print("Repository-wide reference scan:", json.dumps(refs))
-          old = next((p for p in candidates if not refs[p]), None)
-          assert old, "All actual historical candidates have incoming references; no deletion authorized"
+          # Historical inventories describe pinned source commits, not current
+          # navigation. Preserve their bytes and validate every referenced blob.
+          historic = {}
+          def is_historical_inventory(name, target):
+              if not name.startswith("take6-bootstrap/migration/inventories/TAKE5_TREE_INVENTORY_") or not name.endswith(".json"):
+                  return False
+              doc = json.loads(pathlib.Path(name).read_text())
+              pin = doc.get("source_commit","")
+              if doc.get("source_repository") != repo or len(pin) != 40 or pin == revision:
+                  return False
+              matches = [e for e in doc["entries"] if e["path"] == target and e["type"] == "blob"]
+              if len(matches) != 1:
+                  return False
+              actual = git("rev-parse",pin+":"+target).decode().strip()
+              if actual != matches[0]["sha"]:
+                  return False
+              historic[name] = {"source_commit":pin,"blob":actual}
+              return True
+          old = next((p for p in candidates if all(is_historical_inventory(n,p) for n in refs[p])), None)
+          assert old, "All actual historical candidates have unresolved live references"
+          print("Verified immutable historical inventory references:", json.dumps(historic))
           a, b = repo + ":" + old, repo + ":" + keep
           before = {k: git("show", revision + ":" + p).decode("utf-8") for k,p in [(b,keep),(a,old)]}
           assert before[b] and before[a] and before[b] != before[a]
@@ -65,7 +84,7 @@ jobs:
           assert frontier([dict(id="real-receipts",authority=authority)], ["real-receipts:discovered","real-receipts:prepare","real-receipts:reconstructed"])["ready"] == ["real-receipts:verify"]
           offsets = {b:0,a:len((before[b]+"\n\n").encode("utf-16-le"))//2}
           dispositions = {u["id"]:dict(kind="exact",target=b,start=offsets[u["source"]]+u["start"],end=offsets[u["source"]]+u["end"]) for u in p["decomposition"]["units"]}
-          verify_packet = dict(**packet, after=after, decomposition=p["decomposition"], dispositions=dispositions, retire=[a], allowedChanges=[b], sourceRevisions={repo:revision}, requireProvenance=True, scopeReview={"complete":True,"evidence":f"All {len(tracked)} tracked blobs scanned for retired path and basename/stem; no inbound mentions. Both historical sources stay in the same directory, and exact byte concatenation independently checked. Scope: isolated repository snapshot only."})
+          verify_packet = dict(**packet, after=after, decomposition=p["decomposition"], dispositions=dispositions, retire=[a], allowedChanges=[b], sourceRevisions={repo:revision}, requireProvenance=True, scopeReview={"complete":True,"evidence":f"All {len(tracked)} tracked blobs scanned for retired path and basename/stem; no live inbound mentions; pinned historical inventory references independently verified against original Git blobs and preserved unchanged. Both historical sources stay in the same directory, and exact byte concatenation independently checked. Scope: isolated repository snapshot only."})
           v = verify_group(verify_packet)
           assert v["verification"]["status"] == "READY_FOR_PUBLICATION", json.dumps(v["verification"]["issues"])
           provenance = json.dumps(v["verification"]["provenance"], ensure_ascii=False, separators=(",",":"))
