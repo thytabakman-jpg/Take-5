@@ -1,7 +1,7 @@
 """Regression controls for read-only historical RootCause consultation."""
 from pathlib import Path
 
-from root_cause_knowledge_lookup import SUBJECTS, BASE, consult_root_cause_knowledge
+from root_cause_knowledge_lookup import SUBJECTS, BASE, LEGACY_BASE, consult_root_cause_knowledge
 from root_cause_managed import run_root_cause_child
 
 
@@ -39,6 +39,26 @@ def _fixture(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     return tmp_path
+
+
+def test_moved_source_layout_and_legacy_checkout_routing(tmp_path):
+    root = _fixture(tmp_path)
+    assert BASE == Path("Projects/Tool and System Research/ImprovementCore/research/consolidations/knowledge")
+    query = ["premature parent campaign closure"]
+    current = consult_root_cause_knowledge(observed_failure=query, research_root=root)
+    assert current["status"] == "CANDIDATES"
+    assert current["candidates"][0]["source_path"] == str(BASE / "WORK_FRONTIER_AND_CLOSURE.md")
+    legacy = root / LEGACY_BASE
+    legacy.parent.mkdir(parents=True)
+    (root / BASE).rename(legacy)
+    old = consult_root_cause_knowledge(observed_failure=query, research_root=root)
+    assert old["status"] == "CANDIDATES"
+    assert old["candidates"][0]["source_path"] == str(LEGACY_BASE / "WORK_FRONTIER_AND_CLOSURE.md")
+    assert old["candidates"][0]["source_refs"][0]["path"].startswith(str(LEGACY_BASE))
+    # Incomplete current corpus does not authorize using the legacy copy.
+    (root / BASE).mkdir(parents=True)
+    blocked = consult_root_cause_knowledge(observed_failure=query, research_root=root)
+    assert blocked["status"] == "NO_ACCESS"
 
 
 def test_real_source_style_match_stays_read_only_and_open(tmp_path):

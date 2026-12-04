@@ -11,7 +11,8 @@ from pathlib import Path
 import re
 from typing import Iterable
 
-BASE = Path("projects/improvement-core/research/consolidations/knowledge")
+BASE = Path("Projects/Tool and System Research/ImprovementCore/research/consolidations/knowledge")
+LEGACY_BASE = Path("projects/improvement-core/research/consolidations/knowledge")
 SUBJECTS = (
     "ARTIFACT_AUTHORITY_AND_FIDELITY.md",
     "CAUSAL_INFERENCE_AND_ROOTNESS.md",
@@ -68,7 +69,11 @@ def consult_root_cause_knowledge(
     if research_root is None:
         return {"status": "NO_ACCESS", "reason": "REASERCH_CHECKOUT_NOT_BOUND",
                 "candidates": []}
-    base = Path(research_root) / BASE
+    root = Path(research_root)
+    # Prefer the current source layout; an incomplete current corpus must not
+    # silently fall back to historical material. Preserve old checkout support.
+    relative_base = BASE if (root / BASE).exists() else LEGACY_BASE
+    base = root / relative_base
     if not base.is_dir() or any(not (base / name).is_file() for name in SUBJECTS):
         return {"status": "NO_ACCESS", "reason": "RESEARCH_SOURCE_INCOMPLETE",
                 "candidates": []}
@@ -115,10 +120,10 @@ def consult_root_cause_knowledge(
                 "title": title,
                 "score": score,
                 "matched_terms": sorted(matches),
-                "source_path": str(BASE / filename),
+                "source_path": str(relative_base / filename),
                 "source_sha256": sha256(content.encode("utf-8")).hexdigest(),
                 "source_refs": [
-                    {"path": str(BASE / name), "anchor": sid,
+                    {"path": str(relative_base / name), "anchor": sid,
                      "access": "PRIVATE_LIBRARY_ORIGINAL_UNVERIFIED"
                      if Path(name).name == "LIBRARY_ROOT_CAUSE_SOURCE_REGISTER.md"
                      else "SUPPLEMENTARY_REGISTER_PIN_NOT_REVALIDATED"
