@@ -153,10 +153,10 @@ def test_rtc_home_native_chain_and_readme_collision(tmp_path:Path):
         materialize_package(tmp_path,spec)
 
 
-def test_three_tool_homes_level2_all_74_source_jobs_and_type_boundaries():
+def test_three_tool_homes_level2_all_67_source_jobs_and_type_boundaries():
     """2C: exact live corpus, independent owner jobs, typed evidence and source parity."""
     root=Path(__file__).resolve().parents[1]
-    families={"MultiObject":("multiobject",25),"GOAL":("goal",29),"RTC":("rtc",20)}
+    families={"MultiObject":("multiobject",25),"GOAL":("goal",22),"RTC":("rtc",20)}
     additional={
         "multiobject": {
             "evidence/batch-02-level1-triage.md",
@@ -166,14 +166,7 @@ def test_three_tool_homes_level2_all_74_source_jobs_and_type_boundaries():
             "evidence/level2-ten-loadbearing-source-triage.md",
         },
         "goal": {
-            "runs/LEVEL1_BATCH01_2026-10-10.md",
-            "runs/LEVEL1_BATCH02_2026-10-10.md",
-            "runs/LEVEL1_BATCH03_2026-10-10.md",
-            "runs/LEVEL1_BATCH04_2026-10-10.md",
-            "runs/LEVEL1_BATCH05_2026-10-10.md",
-            "runs/LEVEL1_BATCH05_POST_RECEIPT_RECONCILIATION_2026-10-10.md",
-            "runs/LEVEL1_BATCH06_2026-10-10.md",
-            "runs/LEVEL1_BATCH06_POST_RECEIPT_RECONCILIATION_2026-10-10.md",
+            "runs/GOAL Level 1 Execution Receipts v1.md",
             "runs/RTC_GOAL_2026-09-30.md",
         },
         "rtc":set(),
@@ -235,7 +228,24 @@ def test_three_tool_homes_level2_all_74_source_jobs_and_type_boundaries():
             strict|={p for p in expected if p.startswith("coverage/") and p!="coverage/README.md"}
         for rel in strict:
             assert (home/rel).read_text(encoding="utf-8")==generated[f"current-tools/{name}/{rel}"],(name,rel,"generator parity")
-    assert total==74
+    assert total==67
+    # Eight historical receipt identities survive as individually addressable
+    # sections; a physical file count is not evidence of lost or added runs.
+    receipt=(root/"projects/tool-system/current-tools/goal/runs/GOAL Level 1 Execution Receipts v1.md").read_text(encoding="utf-8")
+    import re
+    expected_receipts=[
+        "LEVEL1_BATCH01_2026-10-10.md", "LEVEL1_BATCH02_2026-10-10.md",
+        "LEVEL1_BATCH03_2026-10-10.md", "LEVEL1_BATCH04_2026-10-10.md",
+        "LEVEL1_BATCH05_2026-10-10.md", "LEVEL1_BATCH05_POST_RECEIPT_RECONCILIATION_2026-10-10.md",
+        "LEVEL1_BATCH06_2026-10-10.md", "LEVEL1_BATCH06_POST_RECEIPT_RECONCILIATION_2026-10-10.md",
+    ]
+    assert re.findall(r"^## Source (\d+): (.+)$",receipt,re.M)==[(str(i),name) for i,name in enumerate(expected_receipts,1)]
+    coverage_refs=set(re.findall(r"https://github.com/thytabakman-jpg/Take-5/blob/bc9421f8b91684e143f1757eb9f78035cde7045d/projects/tool-system/current-tools/goal/coverage/(\d{2}_[A-Z_]+\.md)",receipt))
+    assert coverage_refs=={f"{i:02d}_{scope.value}__{face.value}.md" for i,scope,face in coverage_cells()}
+    index=(root/"projects/tool-system/current-tools/goal/runs/README.md").read_text(encoding="utf-8")
+    for i,name in enumerate(expected_receipts,1):
+        anchor=f"source-{i}-{name.lower().replace('.', '')}"
+        assert f"GOAL%20Level%201%20Execution%20Receipts%20v1.md#{anchor}" in index
 
 
 def test_rtc_all_36_logical_coverage_coordinates_and_no_dead_links():
@@ -264,6 +274,7 @@ def test_rtc_all_36_logical_coverage_coordinates_and_no_dead_links():
 def test_three_tool_homes_level2_one_hop_markdown_residence():
     """2C: current native/local links resolve; pinned historical slots stay typed."""
     import re
+    from urllib.parse import unquote
     root=Path(__file__).resolve().parents[1]
     base=root/"projects/tool-system/current-tools"
     unresolved=[]
@@ -277,7 +288,7 @@ def test_three_tool_homes_level2_one_hop_markdown_residence():
                 if not dest or "://" in dest or dest.startswith(("mailto:","data:")):
                     continue
                 dest=dest.split(" \"",1)[0]
-                target=(file.parent/dest)
+                target=(file.parent/unquote(dest))
                 if target.exists():
                     continue
                 rel=file.relative_to(home).as_posix()
