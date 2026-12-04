@@ -66,7 +66,9 @@ from multiobject import (
 )
 from diagnosis import diagnose
 from assert_compound import AssertState, AssertStages, run_to_fixed_point
-from goal import GoalCandidate, GoalObject, recover_goal
+from goal import GoalCandidate, GoalObject, GoalMTReceipt, recover_goal_configured
+from configured_hf2_execution import execute_configured_with_hf2
+from tool_execution_plan import build_tool_execution_plan
 from solution_to_my_problem import Problem, Candidate, SolutionReceipt, solve
 from prose import ProseContract, ProseEvidence, assess_prose
 from desired_jane import DesireEvidence, recover_desired_jane
@@ -438,7 +440,7 @@ def _architecture_adapter(packet:dict[str,Any])->dict[str,Any]:
             "InteractionState":("coverage!=handoff",),
             "TransformationFrontier":(),
             "SuccessorFrontier":(),
-            "Coverage":"93 current tools plus recovered variant inventory",
+            "Coverage":f"{len(MATERIAL_TOOLS)} current tools plus recovered variant inventory",
             "OpenConflictBlocked":(),
             "Provenance":("projects/tool-system","integration/CURRENT_TOOL_PROJECT_ORGANIZATION.md"),
         }
@@ -784,7 +786,34 @@ def _goal_adapter(packet:dict[str,Any])->dict[str,Any]:
         authority_typed=True,
         determinate_enough=True,
     )
-    return _dev_executed(recover_goal((candidate,)),evidence="native:GOAL")
+    # The standalone GOAL core is not its configured entrypoint. Exercise
+    # the existing MT native development adapter through the same configured
+    # HF2 gate used by conductor factors, before invoking configured GOAL.
+    plan=build_tool_execution_plan(CONFIGURED_RUNS["MT"])
+    mt=execute_configured_with_hf2(
+        tool_id="MT",plan=plan,state={"packet":dict(packet)},
+        adapter=lambda state,bound_plan:_mt_adapter(state["packet"]),
+    )
+    raw=mt.last_raw
+    native=raw.get("result")
+    preflight=None
+    if (mt.closed and mt.call_count>0 and isinstance(native,dict)
+            and native.get("status") in {"CLOSED_RELATIVE","OPEN"}
+            and raw.get("evidence")):
+        preflight=GoalMTReceipt(
+            invocation_profile=plan.invocation_profile,
+            status=native["status"],
+            evidence=tuple(raw["evidence"])+("development:MT_CONFIGURED_HF2",),
+            open_objects=tuple(native.get("open_objects",())),
+        )
+    result=recover_goal_configured((candidate,),preflight)
+    if result.status!="CLOSED_RELATIVE":
+        return {
+            "status":result.status,"execution_truth":result.status,
+            "result":plain(result),"material_delta":False,
+            "blocker":result.blocker,"evidence":result.evidence,
+        }
+    return _dev_executed(result,evidence="native:GOAL")
 
 
 def _solution_adapter(packet:dict[str,Any])->dict[str,Any]:
