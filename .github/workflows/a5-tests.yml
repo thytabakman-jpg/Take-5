@@ -90,6 +90,8 @@ jobs:
           echo "--- Last 64 KiB of pytest output ---"
           tail -c 65536 take5-pytest.log
           exit "$test_status"
+      - name: Run standalone Compile operator fixtures
+        run: node tests/test_compile.mjs
       - name: Run canonical whole-system audit
         run: PYTHONPATH=runtime:. python3 runtime/system_audit.py
       - name: Run closed-loop fixture
