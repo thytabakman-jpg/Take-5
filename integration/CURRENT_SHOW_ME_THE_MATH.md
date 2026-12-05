@@ -2,7 +2,7 @@
 
 Date: 2026-09-26
 Status: TAKE-5 CURRENT REQUEST CONTRACT / HISTORICAL SELF-HOSTING REGRESSION WITNESS; GENERAL SEMANTIC CERTIFICATION OPEN
-Canonical repository: thytabakman-jpg/Take-5
+General mathematical authority: [Personal-Tools](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Show%20Me%20The%20Math%20Specification.md). Take-5 retains its own historical request-contract integration and validation evidence.
 
 ## Meaning
 
@@ -14,64 +14,13 @@ without hidden conversation history or repository knowledge.
 
 It is a request/job contract, not a configured tool.
 
-The governing mathematics is defined below; the implementation and validation sections identify the scope of its realized evidence. The historical research appendices retain the recovery lineage and are not additional current definitions. In particular, their earlier tool-shaped package requirements apply only when the target's kind and protected behavior require them.
+The governing general mathematics is maintained in Personal-Tools; the implementation and validation sections identify the scope of Take-5's own realized evidence. The historical research appendices retain the recovery lineage and are not additional current definitions. In particular, their earlier tool-shaped package requirements apply only when the target's kind and protected behavior require them.
 
 The output contains the actual equations, relations, state or transition structure of the target, their recursively expanded definitions, explicitly typed external primitives and unresolved residuals. An equation-only request is a narrower projection, not a full reconstruction certificate.
 
 ## Generic object mathematics
 
-For target object X, package P and environment E, let J be the protected job and K the admitted evidence, assumptions, observation contexts and comparison basis. Roots(P,X) contains the load-bearing symbols required by the target claim; Dependencies_P(s) is the set of immediate dependencies declared for symbol s. For finite declared dependency graphs the least fixed point below is the set reachable from the roots. Reachability proves closure of the declared graph, not completeness or semantic validity of its declarations.
-
-```text
-
-LB(P,X)
-=
-mu S .
-(
-Roots(P,X)
-union
-Union_(s in S) Dependencies_P(s)
-).
-```
-
-DefinitionClosed(P,X,E)
-iff every symbol in LB(P,X) is either package-defined or an explicitly typed primitive
-whose provider is available in E.
-
-A definition must supply its meaning and applicable assumptions, not merely its name. A primitive requires a type, contract and evidence of availability in E. A recursive dependency requires justified recursive semantics when relevant; the existence of a cycle is neither a proof of invalidity nor proof of closure.
-
-Let Req(Kind(X)) be the obligations required by the mathematical species of X for the protected claim. The adequacy of this requirement set is itself evidence-sensitive. FullMath and RunSpec are not universal coordinates; initialization, execution and persistence apply where required by the target kind.
-
-ObligationClosed(P,Kind(X))
-iff every required obligation is either SATISFIED or NOT_APPLICABLE with a typed witness.
-
-Then:
-
-ShowMathComplete_(J,K)(P,X;E)
-iff
-DefinitionClosed(P,X,E)
-and
-ObligationClosed(P,Kind(X))
-and
-RealizerAvailable(P,E)
-and
-PortableEquivalent_(J,K)(Instantiate(P,E),X).
-
-RealizerAvailable requires an effective instantiation witness in the declared environment; PortableEquivalent compares the realized target with X over the admitted protected observations and contexts. For deterministic targets this requires agreement on all contexts covered by the equivalence claim; nondeterministic or probabilistic targets require their own comparison semantics. A finite regression establishes only its tested scope unless a separate proof justifies extrapolation. Missing evidence is OPEN, not proof of inequivalence. The fail-closed display can remain RED for both disproven and unresolved claims, with residuals distinguishing them.
-
-The user-visible operator is:
-
-SMTM_(J,K)(P,X,E)
-=
-GREEN
-
-when ShowMathComplete holds, and
-
-SMTM_(J,K)(P,X,E)
-=
-RED(Residuals(P,X,E))
-
-otherwise.
+The general portability and recursive-definition mathematics has moved to [Personal-Tools §5](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Show%20Me%20The%20Math%20Specification.md#5-mathematical-model). The exact pre-transfer Take-5 definition remains available at [the historical revision](https://github.com/thytabakman-jpg/Take-5/blob/6dcb4f62007e361dba70dbb1eaddf00531dfd841/integration/CURRENT_SHOW_ME_THE_MATH.md#generic-object-mathematics). Take-5's historical `ShowMathComplete` and `SMTM` names refer to the predecessor contract, not to a new claim of runtime equivalence with Personal-Tools.
 
 ## Self application
 
@@ -121,20 +70,7 @@ The current standalone `assess` implementation checks declared symbol membership
 
 ## Color rule
 
-For this exact job:
-
-GREEN_(showmath)(s)
-
-iff s lies in a recursively closed dependency cone terminating only in supplied
-definitions or explicitly typed available primitives and all kind-relevant portability
-obligations are closed.
-
-Otherwise:
-
-RED_(showmath)(s).
-
-A repository pointer, familiar name, remembered conversation meaning, or prose label
-cannot promote a symbol.
+General claim-indexed coloring and recursive display are maintained in [Personal-Tools §§2 and 5](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Show%20Me%20The%20Math%20Specification.md#2-success-conditions-and-invariants). Take-5's renderer and integration references below remain its local realization and evidence.
 
 ## Canonical files
 
@@ -186,34 +122,7 @@ The recorded historical validation covers the standalone fresh-environment self-
 
 ## Canonical equation-only display normal form
 
-The full portable semantics and the user-visible one-line equation are distinct projections
-of the same mathematical object.
-
-When the user explicitly asks for only the equation, especially with no English words
-and no variables, emit the closed surface normal form:
-
-Σ=𝟙_{Δ∩Ω∩Φ∩Ξ}
-
-These glyphs denote the named characteristic map and four regions, not free variables:
-
-Σ = the SHOW_ME_THE_MATH characteristic map.
-Δ = the definition-closed region.
-Ω = the obligation-closed region.
-Φ = the realizer-available region.
-Ξ = the portable-equivalent region.
-
-Let z denote an assessment instance (J,K,X,P,E). The regions Δ, Ω, Φ and Ξ are subsets of the common instance domain, corresponding respectively to DefinitionClosed, ObligationClosed, RealizerAvailable and PortableEquivalent. The characteristic map is defined on that domain; its value at z is Σ(z)=1 exactly when z belongs to all four regions, and 0 otherwise. This is the ideal mathematical predicate, not an assertion of a total effective decision procedure. An evaluator lacking sufficient evidence must retain the unresolved residual rather than claim it has verified the ideal value. The current structural checker computes a weaker, input-relative indicator as explained above.
-
-This surface must never replace the full portable package when portability or recursive
-reconstruction is the requested output. It is the canonical compact display projection.
-
-Forbidden collapse examples include:
-
-1
-1=1
-1=(1∧1∧1∧1)
-
-because they erase the structure whose satisfaction makes the result true.
+The compact characteristic-map projection is maintained in [Personal-Tools §5](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Show%20Me%20The%20Math%20Specification.md#5-mathematical-model). See the [pre-transfer revision](https://github.com/thytabakman-jpg/Take-5/blob/6dcb4f62007e361dba70dbb1eaddf00531dfd841/integration/CURRENT_SHOW_ME_THE_MATH.md#canonical-equation-only-display-normal-form) for the original Take-5 display wording. The historical appendices below remain evidence, not additional current definitions.
 
 ---
 
