@@ -1,7 +1,7 @@
 # CURRENT SHOW ME THE MATH — Recovery Anchor 002
 
 Date: 2026-09-26
-Status: TAKE-5 CURRENT / SELF-HOSTING VERIFIED
+Status: TAKE-5 CURRENT REQUEST CONTRACT / HISTORICAL SELF-HOSTING REGRESSION WITNESS; GENERAL SEMANTIC CERTIFICATION OPEN
 Canonical repository: thytabakman-jpg/Take-5
 
 ## Meaning
@@ -14,9 +14,15 @@ without hidden conversation history or repository knowledge.
 
 It is a request/job contract, not a configured tool.
 
+The governing mathematics is defined below; the implementation and validation sections identify the scope of its realized evidence. The historical research appendices retain the recovery lineage and are not additional current definitions. In particular, their earlier tool-shaped package requirements apply only when the target's kind and protected behavior require them.
+
+The output contains the actual equations, relations, state or transition structure of the target, their recursively expanded definitions, explicitly typed external primitives and unresolved residuals. An equation-only request is a narrower projection, not a full reconstruction certificate.
+
 ## Generic object mathematics
 
-For target object X, package P and environment E:
+For target object X, package P and environment E, let J be the protected job and K the admitted evidence, assumptions, observation contexts and comparison basis. Roots(P,X) contains the load-bearing symbols required by the target claim; Dependencies_P(s) is the set of immediate dependencies declared for symbol s. For finite declared dependency graphs the least fixed point below is the set reachable from the roots. Reachability proves closure of the declared graph, not completeness or semantic validity of its declarations.
+
+```text
 
 LB(P,X)
 =
@@ -26,12 +32,15 @@ Roots(P,X)
 union
 Union_(s in S) Dependencies_P(s)
 ).
+```
 
 DefinitionClosed(P,X,E)
 iff every symbol in LB(P,X) is either package-defined or an explicitly typed primitive
 whose provider is available in E.
 
-Let Req(Kind(X)) be the obligations required by the mathematical species of X.
+A definition must supply its meaning and applicable assumptions, not merely its name. A primitive requires a type, contract and evidence of availability in E. A recursive dependency requires justified recursive semantics when relevant; the existence of a cycle is neither a proof of invalidity nor proof of closure.
+
+Let Req(Kind(X)) be the obligations required by the mathematical species of X for the protected claim. The adequacy of this requirement set is itself evidence-sensitive. FullMath and RunSpec are not universal coordinates; initialization, execution and persistence apply where required by the target kind.
 
 ObligationClosed(P,Kind(X))
 iff every required obligation is either SATISFIED or NOT_APPLICABLE with a typed witness.
@@ -47,6 +56,8 @@ and
 RealizerAvailable(P,E)
 and
 PortableEquivalent_(J,K)(Instantiate(P,E),X).
+
+RealizerAvailable requires an effective instantiation witness in the declared environment; PortableEquivalent compares the realized target with X over the admitted protected observations and contexts. For deterministic targets this requires agreement on all contexts covered by the equivalence claim; nondeterministic or probabilistic targets require their own comparison semantics. A finite regression establishes only its tested scope unless a separate proof justifies extrapolation. Missing evidence is OPEN, not proof of inequivalence. The fail-closed display can remain RED for both disproven and unresolved claims, with residuals distinguishing them.
 
 The user-visible operator is:
 
@@ -90,6 +101,8 @@ The self-hosting success criterion is:
 
 SMTM(P_S,S,E_python)=GREEN.
 
+This is the target criterion. The self-test witnesses the standalone checker's execution and selected regression behaviors, not arbitrary semantic equivalence or automatic host recognition.
+
 ## Effective fresh-environment test
 
 tests/test_show_me_the_math_self_hosting.py copies only
@@ -103,6 +116,8 @@ The same regression also:
   and requires exactly one conductor-level disposition per tool;
 - preserves fail-closed RED behavior when a hidden dependency or required request-contract
   obligation is removed.
+
+The current standalone `assess` implementation checks declared symbol membership, provider flags, obligation statuses, realizer metadata and presence of protected-behavior/equivalence-test fields. It does not execute the equivalence tests named in an arbitrary package, validate every definition's semantic content, or independently authenticate provider or obligation assertions. Its GREEN/complete values and surface components therefore report structural assessment on supplied inputs. They cannot independently establish all four mathematical completion predicates. General semantic and behavioral certification remains OPEN unless additional appropriate evidence establishes it.
 
 ## Color rule
 
@@ -146,7 +161,7 @@ integration/CURRENT_MATHEMATICAL_COLORING.md
 
 ## Host boundary
 
-The mathematical package is portable to a fresh Python environment.
+The historical isolated-process regression witnesses the standalone realization's execution in a fresh Python environment under its declared interpreter requirement. This result is scoped to the tested realization and does not establish unrestricted portability of every package assessed by it.
 
 Automatic interpretation of the phrase in a chat host that never loads the Take-5
 contract remains an external host-routing boundary. That host boundary is not part of
@@ -166,9 +181,7 @@ Capability Preservation:
 workflow run 36256766706
 conclusion: SUCCESS
 
-These runs exercised the standalone fresh-environment self-test, current MT closure
-test, exhaustive ToolConductor traversal, hidden-dependency negative test, and the
-whole Take-5 regression suite.
+The recorded historical validation covers the standalone fresh-environment self-test, MT closure test, exhaustive ToolConductor traversal, hidden-dependency negative test, and the Take-5 regression suite at the recorded revision. Traversal means one disposition per registered tool, not successful execution of every tool. The MT test uses the self-assessment and supplied callbacks. No new execution or current-revision equivalence certificate is asserted by this document edit.
 
 
 ## Canonical equation-only display normal form
@@ -181,7 +194,7 @@ and no variables, emit the closed surface normal form:
 
 Σ=𝟙_{Δ∩Ω∩Φ∩Ξ}
 
-These glyphs are constants, not free variables:
+These glyphs denote the named characteristic map and four regions, not free variables:
 
 Σ = the SHOW_ME_THE_MATH characteristic map.
 Δ = the definition-closed region.
@@ -189,12 +202,7 @@ These glyphs are constants, not free variables:
 Φ = the realizer-available region.
 Ξ = the portable-equivalent region.
 
-The characteristic equation is faithful because:
-
-Σ=1
-
-exactly when all four regions contain the current formal object/package/environment
-instance, which is exactly the full ShowMathComplete condition.
+Let z denote an assessment instance (J,K,X,P,E). The regions Δ, Ω, Φ and Ξ are subsets of the common instance domain, corresponding respectively to DefinitionClosed, ObligationClosed, RealizerAvailable and PortableEquivalent. The characteristic map is defined on that domain; its value at z is Σ(z)=1 exactly when z belongs to all four regions, and 0 otherwise. This is the ideal mathematical predicate, not an assertion of a total effective decision procedure. An evaluator lacking sufficient evidence must retain the unresolved residual rather than claim it has verified the ideal value. The current structural checker computes a weaker, input-relative indicator as explained above.
 
 This surface must never replace the full portable package when portability or recursive
 reconstruction is the requested output. It is the canonical compact display projection.
