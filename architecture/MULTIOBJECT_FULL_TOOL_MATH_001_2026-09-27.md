@@ -5,6 +5,8 @@ Status: RECOVERED CURRENT IDENTITY / NATIVE RUNTIME CLOSED_RELATIVE / DOMAIN PRO
 Canonical repository: thytabakman-jpg/Take-5
 Pinned legacy evidence basis: thytabakman-jpg/Reaserch@492bf7da82ac346c1a17ab0acc2405adf17ae5c1
 
+**Source retrieval and authority:** The pinned evidence basis is retained for reproducibility. For independently reviewing and developing the mathematics, the [Legacy Research Multi-Object source map](https://github.com/thytabakman-jpg/Reaserch/blob/main/Shared%20Tool%20System/Registries%20and%20Packages/Tool%20Packages/multiobject/SOURCE_MAP.md) links to the current locations of the original relation-search protocol, mathematical reconstruction, factorization argument and proof receipt. The mathematical kernel (§2) is distinct from the configured wrapper (§3), coverage (§4) and external relation provider (§9). Native orchestration is not self-contained semantic relation generation.
+
 ## Contents
 
 - [1. Governing identity](#1-governing-identity)
