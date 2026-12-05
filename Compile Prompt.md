@@ -131,6 +131,18 @@ Immediately commit every independently verified GO change set directly to the in
 
 Freeze the authorised scope and Git revisions. Use the [mathematical foundations and operator contracts](#compile-mathematics) and [technical execution contract](#execution-contract) below for technical procedures and verification; both are part of this prompt. Verify the three standalone executables and run the [Compile Test Suite](https://github.com/thytabakman-jpg/Take-5/blob/main/tests/test_compile.mjs) before relying on native operator results. Run required computational checks at their applicable stages; do not import Repair's mandatory tool battery or treat a tool result as a substitute for making the requested change. If a tool is unavailable, perform independently executable actions using available file operations and record the outstanding tool obligation. Do not publish changes whose required verification is incomplete.
 
+### Optional bounded ICC integration (pilot)
+
+The [Compile group adapter](runtime/compile_group_adapter.py) is a candidate mechanical working-map binding, not a new controller, complete Compile execution or registered full-HF2 invocation. It imports the existing ProjectManager frontier and TRC consequence executor and invokes the three existing Node operators. It accepts JSON on stdin and returns JSON on stdout.
+
+Keep the standalone path authoritative. Do not activate this pilot until `python tests/test_compile_group_adapter.py`, the existing JavaScript fixture suite and an actual target-specific trial have passed at the same revision.
+
+- `mode:frontier`: provide admitted groups, authority, dependencies and authenticated completion IDs; the result identifies ready and blocked stages without executing them.
+- `mode:prepare`: provide frozen before-map, moves, survivor, authority, revision and applicable anchors/history; retain exact source boundaries, provisional working map, dependency report and scoped TRC receipt. OPEN dependency obligations and semantic reconstruction remain host-owned.
+- `mode:verify`: provide the reconstructed candidate, source revisions, decomposition, allowed changes, moves, anchors, applicable dispositions and independent scope/provenance evidence. The adapter invokes a fresh audit and verifier; it cannot authorize publication.
+
+Invoke with `python runtime/compile_group_adapter.py < packet.json`. Retain actual receipt identities and all independent verification and guarded publication obligations. The pilot is optional and unavailable until qualified.
+
 ### Stage admission and exit evidence
 
 | Stage | Required actual exit evidence |
