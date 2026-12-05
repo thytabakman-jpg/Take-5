@@ -43,6 +43,8 @@ cannot guarantee, while preserving frozen object identity, independent lower-ord
 and full-joint routes, reducibility challenge, typed reconciliation, OPEN/CONFLICT/
 incomparability, and applicable direction/order/hierarchy/view extensions.
 
+Reading order: §2 defines the relation-discovery and reconciliation kernel; §§3–4 define execution and search coverage; §5 states the protected distinctions; §§6–10 establish authority, runtime boundaries and the scope of closure. The two-role factorization is a semantic responsibility decomposition, not a waiver of route or coverage obligations.
+
 ## 2. Native semantics N_MO
 
 ```
@@ -77,7 +79,7 @@ The object set is:
 F(X)={F(X_1),...,F(X_n)}.
 ```
 
-No relation search may silently repair unresolved identity/type/scope coordinates.
+Index membership is distinct from semantic equality of packet contents. The indexed sequence X governs the pair-route count; object identities and supports must remain distinguishable. No relation search may silently repair unresolved identity/type/scope coordinates.
 A material unresolved coordinate remains OPEN.
 
 ### Pairwise relation layer
@@ -91,11 +93,12 @@ R_ij = PD(X_i,X_j)
 and
 
 ```
-R_2(X)={R_ij:1<=i<j<=n},
-|R_2(X)|=binom(n,2)=n(n-1)/2.
+I_2(X)={(i,j):1<=i<j<=n},
+R_2(X)=((i,j),R_ij) indexed by I_2(X),
+|I_2(X)|=binom(n,2)=n(n-1)/2.
 ```
 
-Pair routes are isolated until the required pair analyses finish.
+The cardinality counts required indexed routes, not distinct semantic outcomes or the number of findings: different routes may yield identical results or no licensed relation. Pair routes are isolated until the required pair analyses finish. Route identity, support and evidence remain attached even when their findings agree.
 
 ### Pair synthesis
 
@@ -126,6 +129,8 @@ Rel_K(X)
  e licenses r(S)}.
 ```
 
+Here S is the support of a typed finding, V_R is the admitted relation vocabulary, and e is its evidence. The displayed universe is ideal relative to K; executed routes expose only the findings warranted on their observed basis. A finding may have singleton support even when discovered by a pair or joint route.
+
 Pairwise projection:
 
 ```
@@ -134,13 +139,14 @@ Rel_2(X)
 {q in Rel_K(X): |S_q|=2}.
 ```
 
-Higher-order residual:
+Pair-relative candidate residual:
 
 ```
-H_n
-=
-Rel_K(X) - Cl_pair(Rel_2(X)).
+Rel_ge3(X)={q in Rel_K(X): |S_q|>=3}.
+H_n^candidate=Rel_ge3(X) - Cl_pair(Rel_2(X)).
 ```
+
+Cl_pair denotes the consequences licensed by the declared pair-composition basis, compared semantically, not by string equality. This is a candidate frontier: absence from an observed pair ledger does not establish absence from its ideal closure. Singleton findings and pair findings outside the observed ledger are not higher-order solely because they are newly observed in the joint route.
 
 For the three-object specialization:
 
@@ -150,9 +156,7 @@ Delta_3
 J_3 - Closure(R_AB union R_AC union R_BC).
 ```
 
-Subtraction is semantic rather than textual. A higher-order candidate requires
-licensed-composition/reducibility challenge and, where applicable, member-removal
-challenge.
+Subtraction is semantic rather than textual. Delta_3 is a candidate difference; a genuine three-object residual additionally needs a three-member support and warranted non-reducibility under the declared proper-subpackage composition basis. More generally, compare a candidate supported on S against licensed consequences of admitted proper subpackages of S, including relevant singleton and intermediate-arity evidence. A higher-order candidate requires licensed-composition/reducibility challenge and, where applicable, member-removal challenge. An incomplete challenge remains OPEN; joint-only provenance is not an irreducibility proof.
 
 ### Current semantic factorization
 
@@ -249,7 +253,7 @@ findings, OPEN coordinates and evidence basis.
 
 A verified material successor re-enters only on material semantic delta.
 
-Cycle budget is not convergence.
+Cycle budget is not convergence. The absence of newly observed findings is relative to the frozen input, actual coverage and the licensed generators. Reentry uses the material semantic signature and is not triggered by an identifier-only or formatting change.
 
 ## 3. Wrapper/execution identity W_MO
 
@@ -342,9 +346,7 @@ Cl_J,B(
 ).
 ```
 
-The higher-order native residual and the Q04 question-family equation are
-compatible views of the same protected distinction: structure visible only at a
-joint support level cannot be asserted merely from lower-order coexistence.
+The pair-relative candidate residual in §2 and the Q04 question-family equation serve different stages of the same protected distinction. The former proposes findings for further challenge; the latter describes non-reconstructibility relative to all admitted proper-subpackage evidence and the declared closure basis. They coincide only under a justified adequate lower-order basis. Neither licenses a higher-order verdict merely from lower-order coexistence or observed joint novelty.
 
 ## 5. Protected behavior identity P_MO
 
