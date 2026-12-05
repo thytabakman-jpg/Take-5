@@ -23,107 +23,23 @@ Status: IMPLEMENTED / VALIDATED / MERGED
 
 ## Native target
 
-RootCause does not seek merely a causal predecessor.
-
-For protected recurring failure class F and frozen basis K, RootCause seeks the
-smallest stable upstream generator g such that:
-
-1. g explains the protected recurrence class;
-2. g remains causally relevant across representation changes;
-3. removing/repairing g would break the recurrence class under the declared basis;
-4. no admitted rival strictly dominates g on those rootness coordinates.
-
-Rootness is therefore claim-relative and recurrence-relative.
+General tool mathematics transferred to [Root Cause Specification — Native target](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Root%20Cause%20Specification.md#recovered-source-passage-native-target). The [original revision](https://github.com/thytabakman-jpg/Take-5/blob/d3dbd9d727684d93165fcff1dcded6eb742ea42e/architecture/ROOT_CAUSE_MATHEMATICS_087.md) retains historical evidence and the exact prior text. This section is a navigation reference only.
 
 ## State
 
-Let
-
-R_t =
-<F,E,C_t,G_t,X_t,U_t,M_t,K>
-
-where:
-
-F
-protected recurring failure class.
-
-E
-admitted evidence.
-
-C_t
-current causal candidates.
-
-G_t
-current causal/upstream relation graph.
-
-X_t
-counterexamples and removal tests.
-
-U_t
-unresolved rootness obligations.
-
-M_t
-failed/equivalent route memory.
-
-K
-frozen basis/authority/currentness context.
+General tool mathematics transferred to [Root Cause Specification — State](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Root%20Cause%20Specification.md#recovered-source-passage-state). The [original revision](https://github.com/thytabakman-jpg/Take-5/blob/d3dbd9d727684d93165fcff1dcded6eb742ea42e/architecture/ROOT_CAUSE_MATHEMATICS_087.md) retains historical evidence and the exact prior text. This section is a navigation reference only.
 
 ## Candidate type
 
-A candidate c carries:
-
-<c,
- level(c),
- Explain(c),
- Evidence(c),
- CounterEvidence(c),
- UpstreamOf(c),
- Stable(c),
- BreaksRecurrenceOnRemoval(c),
- Open(c)>.
-
-Levels are descriptive, not a mandatory total order:
-
-SYMPTOM
-LOCAL_MECHANISM
-ENABLING_CONDITION
-OWNERSHIP_CONFIGURATION
-REPRESENTATION_TRANSITION
-ROOT_GENERATOR.
+General tool mathematics transferred to [Root Cause Specification — Candidate type](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Root%20Cause%20Specification.md#recovered-source-passage-candidate-type). The [original revision](https://github.com/thytabakman-jpg/Take-5/blob/d3dbd9d727684d93165fcff1dcded6eb742ea42e/architecture/ROOT_CAUSE_MATHEMATICS_087.md) retains historical evidence and the exact prior text. This section is a navigation reference only.
 
 ## Rootness vector
 
-For recurrence class F:
-
-V_F(c) =
-<
-F subseteq Explain(c),
-Stable(c),
-BreaksRecurrenceOnRemoval(c),
-|UpstreamOf(c)|,
--|CounterEvidence(c)|,
--|Open(c)|
->.
-
-Dominance is componentwise Pareto dominance.
-
-No scalar score is canonical.
-
-The live candidate frontier is the nondominated set.
+General tool mathematics transferred to [Root Cause Specification — Rootness vector](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Root%20Cause%20Specification.md#recovered-source-passage-rootness-vector). The [original revision](https://github.com/thytabakman-jpg/Take-5/blob/d3dbd9d727684d93165fcff1dcded6eb742ea42e/architecture/ROOT_CAUSE_MATHEMATICS_087.md) retains historical evidence and the exact prior text. This section is a navigation reference only.
 
 ## Root admissibility
 
-RootAdmissible_F(c)
-
-iff
-
-F subseteq Explain(c)
-and Stable(c)
-and BreaksRecurrenceOnRemoval(c)
-and CounterEvidence(c)=empty
-and Open(c)=empty.
-
-A candidate may be causal and still fail root admissibility.
+General tool mathematics transferred to [Root Cause Specification — Root admissibility](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Root%20Cause%20Specification.md#recovered-source-passage-root-admissibility). The [original revision](https://github.com/thytabakman-jpg/Take-5/blob/d3dbd9d727684d93165fcff1dcded6eb742ea42e/architecture/ROOT_CAUSE_MATHEMATICS_087.md) retains historical evidence and the exact prior text. This section is a navigation reference only.
 
 ## Smaller-generator challenge
 
@@ -195,28 +111,7 @@ Otherwise return OPEN/BLOCKED/CONFLICT/RETURN_REENTER/RESOURCE_STOP as appropria
 
 ## MT-derived lexical result
 
-The phrase variants:
-
-"Rout Cause"
-"Root Cause"
-"root-cause"
-
-are spelling/orthographic variants with no protected-result effect.
-
-The load-bearing semantic coordinate is "root".
-
-Changing "root" from:
-"smallest stable upstream generator of a recurring failure class"
-
-to:
-"any cause"
-or
-"first cause found"
-or
-"closest mechanism"
-changes the protected result.
-
-Therefore the root criterion is native semantics, not presentation wording.
+General tool mathematics transferred to [Root Cause Specification — MT-derived lexical result](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Tool%20Specifications/Root%20Cause%20Specification.md#recovered-source-passage-mt-derived-lexical-result). The [original revision](https://github.com/thytabakman-jpg/Take-5/blob/d3dbd9d727684d93165fcff1dcded6eb742ea42e/architecture/ROOT_CAUSE_MATHEMATICS_087.md) retains historical evidence and the exact prior text. This section is a navigation reference only.
 
 ## Current chat run target
 
