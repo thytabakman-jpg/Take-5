@@ -11,7 +11,6 @@ from portable_tool_conductor import portability_open_set, run_tool_conductor
 from tool_run_registry import CONFIGURED_RUNS, MATERIAL_TOOLS
 
 
-MATH_PATH=ROOT/"artifacts"/"full-system-campaign"/"SHOW_ME_THE_MATH_FULL_SYSTEM_MATH_001_2026-09-26.md"
 REPORT_PATH=ROOT/"artifacts"/"full-system-campaign"/"FULL_SYSTEM_SHOW_ME_THE_MATH_CAMPAIGN_REPORT_001_2026-09-26.md"
 LEGACY_REPORT_PATH=ROOT/"artifacts"/"icc128-legacy-learning"/"icc128-legacy-full-system-show-math-20260926-004.json"
 
@@ -85,7 +84,7 @@ def test_legacy_learning_report_is_present_and_typed():
 
 def test_giant_report_and_math_markdown_are_present():
     report=REPORT_PATH.read_text()
-    math=MATH_PATH.read_text()
+    math=report.split("## Consolidated mathematical appendix",1)[1]
     assert "Full System Show-Me-the-Math Campaign Report 001" in report
     assert "ICC130\n=\nBLOCKED(IDENTITY_UNRECOVERED)" in math
     assert "TC_I(x,c)" in math
