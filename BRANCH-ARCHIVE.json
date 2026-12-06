@@ -1,0 +1,1068 @@
+{
+  "archive_tag": "archive/branch-retirement-20261205",
+  "branches": [
+    {
+      "already_integrated": false,
+      "name": "architect-model-reconstruction",
+      "sha": "24e1c211d46181279c040360b7f0e5e113c2183b"
+    },
+    {
+      "already_integrated": false,
+      "name": "architecture/tool-home-first-three-pilot-20261019",
+      "sha": "f5e0bc059781b7201f079bd9cde044fcc1063f21"
+    },
+    {
+      "already_integrated": false,
+      "name": "assert-full36-two-layer",
+      "sha": "0794a5b770b9bbac889b11bbe0f8acb7265d58b0"
+    },
+    {
+      "already_integrated": false,
+      "name": "backlog/icc128-research-runtime-crosslink-20261014",
+      "sha": "6f6eeec10acc02b3645c5b4ca048905269811717"
+    },
+    {
+      "already_integrated": false,
+      "name": "capture/hume-system-research-reconciliation-20261010",
+      "sha": "692be0164f526b85662b0be264c9e4978ac86a0e"
+    },
+    {
+      "already_integrated": false,
+      "name": "chatgpt-runtime-bootstrap",
+      "sha": "7a56b81f2af2d136b6abdeed2529a11e794bcb28"
+    },
+    {
+      "already_integrated": false,
+      "name": "chore/preproject-gate-state-sync-20260927",
+      "sha": "1b3781b312324f8130619cd2adc2a68792c5ed0f"
+    },
+    {
+      "already_integrated": false,
+      "name": "chore/projectmanager-package-preproject-sync-20260927",
+      "sha": "2c0f4823cdca4724e9faa4412095a23494c50d8b"
+    },
+    {
+      "already_integrated": false,
+      "name": "chore/projectmanager-spine-status-sync-20260927",
+      "sha": "2c1d9806f4735cf6d16f43419cf82e185ce9989e"
+    },
+    {
+      "already_integrated": false,
+      "name": "color-invariant-v2",
+      "sha": "6038c8c1c26c10a7458c25772ac0ca9c5d202001"
+    },
+    {
+      "already_integrated": false,
+      "name": "compile-real-target-result",
+      "sha": "312284ee0061024542eb2f1ab28b38b3fa39fc01"
+    },
+    {
+      "already_integrated": false,
+      "name": "compile-real-target-trial",
+      "sha": "c07b595f68ea354ef5420319bbcab10b74841d67"
+    },
+    {
+      "already_integrated": false,
+      "name": "consolidate-verified-reaserch-copies",
+      "sha": "3c6df87f2be435c25d3e6ac23ed9ebb5c873247e"
+    },
+    {
+      "already_integrated": false,
+      "name": "dependabot/pip/python-dev-0a6de29cdc",
+      "sha": "cdf8759e19d17e44ebb49fa2ee1b74f65c4af8d0"
+    },
+    {
+      "already_integrated": false,
+      "name": "docs/level2a-legacy-migration-currentness-20261019",
+      "sha": "e1cd25a981c792e90b0482ba5ba6dccd30facb6d"
+    },
+    {
+      "already_integrated": false,
+      "name": "docs/preexecution-effect-contract-145-closure",
+      "sha": "01450fc3df10da31950ed237664d40e91189c47c"
+    },
+    {
+      "already_integrated": false,
+      "name": "docs/specification-before-transformation-134-closure",
+      "sha": "6633cbca41dc70243cc6a3ed0fda3ba42cc328df"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/black-box-resolution-pipeline",
+      "sha": "e887c993dd97b24b6457eb0a07fc168ba740171d"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/lambda-math-question-tool",
+      "sha": "9cfae1c2b60bc623cfb1a9c7786aae1a15c30c47"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/mt-before-return-semantic-gate",
+      "sha": "542e5859496506ca812a725b0d39370c1de13e0f"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/preproject-definition-gate-20260927",
+      "sha": "ab16f8ccccb6599a77fafb49e9a1502be4fc8388"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/projectmanager-mandatory-spine-20260927",
+      "sha": "3ab18f79f3280f2d91a3134c5313b7c50b17bd79"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/question-worth-asking",
+      "sha": "4626e78897e254127abf09aa4ce17dbbf056a020"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/sukkos-question-booklet-2-build-20260927",
+      "sha": "e3182fb5ac33c9365a87e548ae053aa4d56409e5"
+    },
+    {
+      "already_integrated": false,
+      "name": "feature/sukkos-question-goal-problem-run-20260927",
+      "sha": "e769cb01dbd400d615433e7ac5c1fb50097d4f59"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/activation-bridge-receipt-binding-20261013-0700",
+      "sha": "8128e5f4131d8f703d0959f4e48c283e35f6aaa1"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/assert-compound-runtime",
+      "sha": "1e0f080da05f663a2f39f1622051cd64122c63cf"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/assert-postmerge-currentness",
+      "sha": "529c7710d98b49d1ff352071814ff28ed3890e1d"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/black-box-pd-lifecycle",
+      "sha": "390eaa5f82455fbc2bb5a9ee4e847211d7f99bb3"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/channel-aware-math-rendering",
+      "sha": "7c71d0f464ff6cf62bbb939f528c8b99ff84055c"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/controller-tool-conductor-mandatory-consultation-20260930",
+      "sha": "e1f4089381db69b23f7da204487017ff35137b86"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/execution-claim-evidence-types-20261013",
+      "sha": "7ea175c88fb0ac708d86d551e5de0e0d7aead425"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/full-run-default-dispatch",
+      "sha": "aa8e4df4cac25f86f03bfde0838d3d45e775ca7a"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/hf2-closure-propagation-2026-10-01",
+      "sha": "3788d0ec369f2e7688db560c5250a8571dc35b75"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/hf2-fixed-point-closure-2026-10-01",
+      "sha": "35967cf966dea26ddcc09894b9f6871df649d52b"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/ic028-inquiry-governing-path",
+      "sha": "f3025a07b098e4ae4552258000a6d585874032df"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/improvecore-red-closure-20260927",
+      "sha": "c0440981bf8f52b220cf4d60324d3cf8e2b7a8c0"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/level4-local-evidence-transfer-gate-20261012",
+      "sha": "5b6513dfb15403798d3ae709899c4ac442a20fb2"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/level4-relative-audit-paths-20261013",
+      "sha": "fbcea1fa49fe3c46d9016075ec07fc3a79b36739"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/load-bearing-semantic-lifecycle",
+      "sha": "288b7930ee37c83dcdab2cbfd19bc1c1261c3573"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/math-color-emission-gate",
+      "sha": "0bf197160e216a2e330d26db19604de2cde21086"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/preexecution-effect-contract-145",
+      "sha": "d3d0a19293b1f9e21aee2cb2147d9476c256587b"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/project-state-transaction-20261001",
+      "sha": "96dd4c05093153a9c34a2bc7f452949ab673e967"
+    },
+    {
+      "already_integrated": false,
+      "name": "fix/specification-before-transformation-134",
+      "sha": "cdba95c2605612821ade87492960d72c80d1a24a"
+    },
+    {
+      "already_integrated": false,
+      "name": "friend/adaptive-inquiry-kernel",
+      "sha": "4169219573a563fc3fc28a8ed028269b1721bcb9"
+    },
+    {
+      "already_integrated": false,
+      "name": "global-tool-execution-contract",
+      "sha": "479abc1610612ae2f2c92ab05ba17c41002134bb"
+    },
+    {
+      "already_integrated": false,
+      "name": "hf2-external-zip-recovery-20260926",
+      "sha": "cc13e266aa7519f0050a8abbe3fbec1833d5faaa"
+    },
+    {
+      "already_integrated": false,
+      "name": "hf2-second-finish-all-zip-jobs-20260926",
+      "sha": "9ad38d39bc11cca182aa4514e5fdf4a7a1b107ee"
+    },
+    {
+      "already_integrated": false,
+      "name": "ic-assert-manifest-backfill-20260926",
+      "sha": "f4cb8cf85ac12a377ae9418bb138cdd526d88591"
+    },
+    {
+      "already_integrated": false,
+      "name": "ic-concurrency-preflight-20260926",
+      "sha": "4b1588c32c4a4dbb7ad3e9827d0f591245b87a63"
+    },
+    {
+      "already_integrated": false,
+      "name": "ic-learning-tool-bridge-040",
+      "sha": "965a0ab7d7c66c1cb82f189fd57a75142edad11f"
+    },
+    {
+      "already_integrated": false,
+      "name": "ic-math-first-wrapper-037",
+      "sha": "4b9a9c94fea47fdca4ca85d7d7cabce1fa7e60b9"
+    },
+    {
+      "already_integrated": false,
+      "name": "ic-portfolio-identity-audit-20260926",
+      "sha": "291be026c458fdbea5f2761b23707ef9c80413a1"
+    },
+    {
+      "already_integrated": false,
+      "name": "ic-tool-identity-repair-20260926",
+      "sha": "2279d01832537046e21a354e30c0f238dca7b2f9"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc-every-tool-combined-reconcile-20260927",
+      "sha": "4fd966cc6b32ff5b05e08d380fe66eb057ad6a34"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc-every-tool-tool-system-sweep-20260927",
+      "sha": "148586fb866463b4312c1cc87d6efbeba2966d1a"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc/take-two-discovery-reentry",
+      "sha": "6e2fb7b5d28acf72e09b4ddce0541a66e3c8318f"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc123-artifact-intake-001",
+      "sha": "33b2134e4700b6a1217b24adaf819bfe2b25735d"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc123-enforcement-topology-001",
+      "sha": "6a1b69affe7cb119460aba87bf9cb28c5bfe7f1f"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc123-recovery-state-refresh-001",
+      "sha": "0c800bcf95b9f50304545b60eae68dd95629a765"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc123/source-freeze-currentness-repair-20260926",
+      "sha": "60712acbc6061e0fb33cca5918f1ad44d3e5c64b"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-complete-mediation-001",
+      "sha": "811e28e075f4c98146ab7fac668c18c435f462d6"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-desired-jane-tool-20260925",
+      "sha": "f3ab022aecbb3a2aa46ce08ab7e7bb6a8983f163"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-green-layout-theory",
+      "sha": "2cb4cb73e8bd428b9a085db753c375390ca0d884"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-host-relay-20261003",
+      "sha": "efcca3c6876f11492dc27a88a1fa958ff776d587"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-kernel-relative-closure-001",
+      "sha": "bf8ca484f72129b931b947e15b9f04318bcb7b1d"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-kernel-witness-placement-001",
+      "sha": "15523bbc66a957f7443f3a19b53a9505bd32b35e"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-legacy-portable-math-20260926",
+      "sha": "26a14c029c824a1470a836314ff774693236817a"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-legacy-report-show-math-20260926-001",
+      "sha": "4680e26f7d7929029d19d36db86d9d6240fd1bc6"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-postmerge-closure-20260925",
+      "sha": "d79d6f2d2731e77eb3eae13768e836a794e98542"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-system-closure-20260925",
+      "sha": "2cc19bb1587c79810817cf049d9c7ec4acc15876"
+    },
+    {
+      "already_integrated": false,
+      "name": "icc128-yaml-fix-20260925",
+      "sha": "d7a0cef53ea7b2dc4cce7de380193ecfa10b713a"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-chase-open-to-closure-20260927",
+      "sha": "084a19e79a2134302257cbdb88b5c6e8bd8d9c44"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-chase-open-to-closure-r2-20260927",
+      "sha": "0b24205f03e99057517fc6acd67550db46a60926"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-close-four-tool-reality-20260927",
+      "sha": "09b3c6bd394b3fff78929852a3787976bfdacf5c"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-effectiveness-001",
+      "sha": "3a1e76732d3bd0de812df5664cabc4a5093007c5"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-external-zip-runtime-20260926",
+      "sha": "2f050a1b373f998ead69019ee184eccf717932eb"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-frontier-closure-001",
+      "sha": "be858173709baaa6a92f0f751a0a1f185c38ad07"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-frontier-evidence-001",
+      "sha": "178fb7105856f609c5057a12fafba354c1166767"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-legacy-recovery-20260926",
+      "sha": "6b8172e9c9a8783409435e7f96d5dcf9e02b5583"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-legacy-restoration-campaign-130",
+      "sha": "06153791bf0f4f9ccdeb0d36408b028b87bc0da0"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-organize-tool-system-20260927",
+      "sha": "3ccd5f7a9696138e7d91747fd727238f2dbf4a7a"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore-zip-intake-hf2-20260926",
+      "sha": "40ccff79459cd587b3dc33908d81ea5aff70f090"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/anti-repeat-durable-progress-20260926",
+      "sha": "c367f29bc53f0ad32579b25556320255b2387851"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/canonical-progress-relation-20260926",
+      "sha": "ba34ed916fa246eb0a5e3d0ce2a901c7baeff063"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/capability-preservation-20260926",
+      "sha": "0e433945b6bff9c0542915faa53c27fc3f25eaa2"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/changed-state-recursive-campaign-20260926",
+      "sha": "3f8c2c9f72639ad1964b5e647aca5267c2808993"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/chat-export-github-105",
+      "sha": "b264aec9ef078eacae6318ce2314df4f497d644d"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/close-reds-20260926",
+      "sha": "16a36dffbb347d8280cdfd449add30c92600147c"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/configured-tool-durable-knowledge-capture-20260926",
+      "sha": "ef27f53a2b7fbb9937e85c504791f70ffcd2038c"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/external-acquisition-reconcile-current-20260926",
+      "sha": "fcb32cb91ce23cd619eff5d981ec10510ed42945"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/external-acquisition-router-20260926",
+      "sha": "c0c2208346eb3ca11a33be5edc5ab5600cd86888"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/five-cycle-whole-repo-106-20260926",
+      "sha": "0c11d5697b191b540ffa3e8d5068522c73d092a9"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/fix-it-20260926",
+      "sha": "42483ea5518a6664b36de5d42355d261b8645c39"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/full-corpus-placement-audit-20260926",
+      "sha": "58cc3d1c4e49f603abe84865c22e4c22e2a18e58"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/full-lineage-regression-closure-20260926",
+      "sha": "cac5b66b38b8e5744789cb94bb0165963c4ecb2a"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/host-restriction-audit-20260926",
+      "sha": "538748925ef48ca9ff606fcfcdeafc675182ae35"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/ic123-math-recovery-20260926",
+      "sha": "9fb6ec7753363008afa7f99b14c1780247885a5f"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/ic123-math-recovery-r2-20260926",
+      "sha": "66fe205ebf929265f00f0ca08cdd7f530059ebde"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/math-corpus-current-main-20260926",
+      "sha": "b0c29cca408c67ac0b5eeca2daeb60c182e3662c"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/math-corpus-integration-20260926",
+      "sha": "d00c7e58f29a14fcd1d4b842c75bcfe4bc431310"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/math-spine-reconcile-current-20260926",
+      "sha": "72bae0ddbd733e2c2c5b7bb98fa607842e6d0246"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/minimal-chat-hf2-campaign-20260926",
+      "sha": "1bcf83bbf01b9464e703994fb2ad4a113d937228"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/mode-aware-controller-20260926",
+      "sha": "080a148064d7ea21490ec2ba5e62ef1e9fde3dc9"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/mode-geometry-reconcile-current-20260926",
+      "sha": "e2e4373b916960efd894f4e571a09fdf4d46f02f"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/mt-whole-chat-reentry-20260926",
+      "sha": "52e5ad7e92990172c5c5f6dfee0d8b9c6fbd2af7"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/neukrug-chapter-double-pass-20260926",
+      "sha": "be3d85aa012b167cc6a891b9f86811dc5c91ff34"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/parent-return-closure-20260926",
+      "sha": "33e9c519433987fa3162c4ff55ca54c8366277dd"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/postrun-self-improvement-transfercore-20260926",
+      "sha": "d08af2bef3b52f97ce66db1cbca0d90f8d207c2a"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/regime090-validation-close-20260926",
+      "sha": "fa0f180c94d4bbef768fe9e362856836f6dc08ce"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/response-bias-lifecycle-reconcile-current-20260926",
+      "sha": "d52f17006e370934c6cb962d6f9fb46ad9f25a9e"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/response-bias-object-lifecycle-20260926",
+      "sha": "636d92aba526f606ec9e9e69e1603574d04df2d1"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/take5-north-star-recovery-20260926",
+      "sha": "8b136fba62305722b8d9bc1452001df0730f1904"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/whole-chat-goal-then-ic-20260926",
+      "sha": "8c0cfc41dd83572bddb196e57424ae2cacf66332"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/zero-request-reconcile-current-20260926",
+      "sha": "c728ed9779f76b6766784431d688075193d62c32"
+    },
+    {
+      "already_integrated": false,
+      "name": "improvecore/zero-request-upstream-20260926",
+      "sha": "9329ac55851342589b9d9574fe56369056ca6faf"
+    },
+    {
+      "already_integrated": false,
+      "name": "integrate/binding-topology-research-20261014",
+      "sha": "b80e365497de3caec0db918beb032ef0fd514572"
+    },
+    {
+      "already_integrated": false,
+      "name": "integrate/mia-artifact-system-20261014",
+      "sha": "f3cb74ac684a3ee8baaa0e4156d33a26d99bec84"
+    },
+    {
+      "already_integrated": false,
+      "name": "integrate/sukkos-entropy-project-20261014",
+      "sha": "ba34b7bd860b17796dfb189fd70da4066ee118de"
+    },
+    {
+      "already_integrated": false,
+      "name": "integrate/sukkos-mutual-information-project-20261014",
+      "sha": "ef64e708a3cea8d267b84f05932fbac371503a90"
+    },
+    {
+      "already_integrated": false,
+      "name": "kernel-053-implementation-prototype",
+      "sha": "bb39e3c188f9f6bafc4f98e5ab46794533dfcd66"
+    },
+    {
+      "already_integrated": false,
+      "name": "kernel-053-post-merge-currentness",
+      "sha": "a92faa4e45299a8bc6a4123c1ae3e2e207d76454"
+    },
+    {
+      "already_integrated": false,
+      "name": "kernel-level3-source-repair-20261010-b01",
+      "sha": "c7b32242833e4e043675a2616c19d0b6db129efe"
+    },
+    {
+      "already_integrated": false,
+      "name": "kernel-math-053-successor-audit",
+      "sha": "0e7b1a0596ec8d8a00caff35f6c26baa4c53cfa0"
+    },
+    {
+      "already_integrated": false,
+      "name": "kernel-math-alignment-052",
+      "sha": "5449ec375b43b570227390bace73a6461df83896"
+    },
+    {
+      "already_integrated": false,
+      "name": "lesson01-restore-story-20261015",
+      "sha": "4e14068750aeda0ca56f0a8b59c64091c3064896"
+    },
+    {
+      "already_integrated": false,
+      "name": "level1-top-level-foundations-20261010-b01",
+      "sha": "be64593981c9f7c27ad1bcbf42c968929b573ebf"
+    },
+    {
+      "already_integrated": false,
+      "name": "level2-verification-cohort-clarity-20261012",
+      "sha": "768dd8315761e3c0f91a6d7d353ba0062b36ae81"
+    },
+    {
+      "already_integrated": false,
+      "name": "level4-claim-integrity-and-repair-20261012",
+      "sha": "6fc6233de3da297ea525344bae819fd4fbacdd62"
+    },
+    {
+      "already_integrated": false,
+      "name": "mia-canonical-artifact-system",
+      "sha": "41e67224356bc3540e34fded652aa5654e17c8d9"
+    },
+    {
+      "already_integrated": false,
+      "name": "mt/live-after-improvecore-123-20260926",
+      "sha": "23ff4a366d84677936ae98034328ac94152b4fc8"
+    },
+    {
+      "already_integrated": false,
+      "name": "organization/folder-homes-take5-20261012-w1",
+      "sha": "0163ea3dc868467ffce51ab21626c1f2f0ed44f8"
+    },
+    {
+      "already_integrated": false,
+      "name": "organize-icc123-campaign-folder",
+      "sha": "368c6439805c8527f37c6c4a59f668a0225e0472"
+    },
+    {
+      "already_integrated": false,
+      "name": "organize-projectmanager-hf2-campaign",
+      "sha": "3c3ed745e8aefc282667fbde3d9afed73ebae4bc"
+    },
+    {
+      "already_integrated": false,
+      "name": "pdsar-semantic-worker-candidate",
+      "sha": "6ca945067e56c73e058d6f63ab2071e01a4dc5bb"
+    },
+    {
+      "already_integrated": false,
+      "name": "planning/sukkos-question-information-routes-20260927",
+      "sha": "2822a427a272855f3a501382f6f8963eca7bddea"
+    },
+    {
+      "already_integrated": false,
+      "name": "project-manager-all-tools-canonical-close-20260927",
+      "sha": "ef3c0009d14203ab82d994f78529b35d368905c1"
+    },
+    {
+      "already_integrated": false,
+      "name": "project-manager-all-tools-hf2-20260927",
+      "sha": "c4ddb4d611b87eb1f5724364d79c8f0a301ae843"
+    },
+    {
+      "already_integrated": false,
+      "name": "project-manager-state-close-20260927",
+      "sha": "9af9e48e736e41723f14263cdd1b1a84c35932b0"
+    },
+    {
+      "already_integrated": false,
+      "name": "project-manager-tool-20260927",
+      "sha": "d24b0294152f40294797db8823194716bcd69d7a"
+    },
+    {
+      "already_integrated": false,
+      "name": "project/sukkos-question-entropy-20260927",
+      "sha": "e8508d79abfb01451739f50f4a307e44660668d3"
+    },
+    {
+      "already_integrated": false,
+      "name": "project/sukkos-question-mutual-information-20260927",
+      "sha": "4c932c5d347de445313d5434d65d464988808f83"
+    },
+    {
+      "already_integrated": false,
+      "name": "prose-question-jewish-lexicon-20260930",
+      "sha": "d6775726f2c0c96c23911a0ed0847e8b62a8b23a"
+    },
+    {
+      "already_integrated": false,
+      "name": "prose/plain-language-rtc-20261001",
+      "sha": "72621ecebee58cd7cddaed0a1957b07cb6063872"
+    },
+    {
+      "already_integrated": false,
+      "name": "prose/plain-language-rtc-closure-20261001",
+      "sha": "b3fc1c3099b4ac7545055281bfff74f013ea688b"
+    },
+    {
+      "already_integrated": false,
+      "name": "prose/rtc36-hf2-plain-language-20261001",
+      "sha": "456016db6e2ef2cf59f839444241c4a4b2cb8831"
+    },
+    {
+      "already_integrated": false,
+      "name": "protected-core-level1-gate-20261010",
+      "sha": "c7d092d7e64470d7e26259f386fb4ec42bd424cf"
+    },
+    {
+      "already_integrated": false,
+      "name": "reconcile/reaserch-pr332-20261006",
+      "sha": "0d48cc45b3faf48f48ab6cbd4a35364b1fca707b"
+    },
+    {
+      "already_integrated": false,
+      "name": "recovery/full-git-bundle-20260929",
+      "sha": "6f26ba24415dca03b52e88543aa9c9181e461d45"
+    },
+    {
+      "already_integrated": false,
+      "name": "remove-verified-legacy-duplicates",
+      "sha": "416e20590f871ce7b86a1ead239ad700b9a687e9"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair-bias-generators-20261007",
+      "sha": "476c85a277ac6652cd1e4670050d630bbfe0e386"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair-currentness-generation-consistency-20261010",
+      "sha": "e00804b96c7a12a0a3c16ba84a4827e140cf930a"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair-level1-nightly-blockers-20261012",
+      "sha": "ca1593a390af43ab51d4bb72f26d2be674384f51"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair-take5-validation-log-overflow-20261010",
+      "sha": "97d5b09105e15edd137ce6e0e3e159f600af829a"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/36-faces-research-web-20261014",
+      "sha": "450bef9e561a3903102c44a1555d298e70f0d684"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/artifact-intake-source-provenance-20261014",
+      "sha": "72530ce99e030731b7053b40d55d626424a2c75c"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-artifact-boolean-admission-20261011",
+      "sha": "9add402a79d80f466e9f92346512ce8a2e04ad9e"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-artifact-entry-convergence-20261011",
+      "sha": "b7591dbda8710c42390550557abccf7bc72fbb3e"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-candidate-collision-20261011",
+      "sha": "f24ff9e7821da54898bd466bce14b97c38c8d073"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-candidate-collision-rebased-20261011",
+      "sha": "af352c108cf9265e15bd6f133d47eda1df0f5cab"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-closure-status-20261011",
+      "sha": "46d6635ca324ed34ea98c9d5de7cf13bbc4cf7be"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-continuation-terminal-gate-20261011",
+      "sha": "ce7957426e08bfd9cc7909fb0a92534733fd6683"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/backlog-work-activation-20261011",
+      "sha": "141431840398fb513d696cf1a420d6dc54bcfd13"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/closed-loop-syntax-20261015",
+      "sha": "0663129d0aaf1f26a3e7f668cdec7a2134a8c7bd"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/controller-tool-consultation-main-20261014",
+      "sha": "3cea842552fe901a744ae5c2c618735847f3b7bf"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/currentness-strict-evidence-20261015",
+      "sha": "4e15094bb47d8d4ef8578b667349d55b929b66c7"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/evidence-ledger-strict-bool-20261014",
+      "sha": "7836604989f3de6a5049c137f43be991932e1d1b"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/github-governance-20260925",
+      "sha": "2979752f55f738cee87b4cb16636c890b33d7619"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-configured-runtime-pointer-20261011",
+      "sha": "e67e6dac40a9e1978f4f8c66cd5b6c04d9768429"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-current-spec-selector-20261011",
+      "sha": "fc8fc2dbaa559f26f3c4196a2d113d2cddda2ecb"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-hf2-dependency-cone-20261011",
+      "sha": "56b697df7fc6d9c2d36a7bd412e518b2b6f6d582"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-hf2-regression-contract-20261011",
+      "sha": "f1ed3e0eae9c9b9349673e5bfbebc84a433b4e3e"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-hf2-state-evidence-boundary-20261011",
+      "sha": "ae49694e74ea34c6965934f3f1bc1515c2e826a7"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-hf2-tool-reality-consistency-20261011",
+      "sha": "9d81490fde96933cc77742311f22dfa90c0f3257"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-l4-evidence-gates-20261011",
+      "sha": "d4f75da51f5652334596a1bb33477a4934f744f9"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-open-authority-scope-20261011",
+      "sha": "e9daea382836048b7b878d2311e51e564c83dcc2"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/goal-source-map-network-20261011",
+      "sha": "2b5f6dbd0e74fd41cc89dbe6746eb2dc1cb784a6"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/hf1-whole-job-closure-20260927",
+      "sha": "6254795f5605b32dfc4de92792e59ea70bdd3eeb"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/hf2-affected-frontier-current-main-20261014",
+      "sha": "ee27142e51b4579073fd1b5aa86806a1ffa52f1a"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/hf2-fixedpoint-negative-tests-20261014",
+      "sha": "06c3577b7c965d2942ee379a6f2f4d8ca5b17e00"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/highimpact30-current-l1-l2-20261011",
+      "sha": "c7630ba861a9eac2e5dc1331e7d90239e2149d3e"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/icc128-host-attestation-20261011",
+      "sha": "764ec90a03dec099d03dfd591c64b0f547fd1325"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/icc128-selection-closure-20261014",
+      "sha": "0e85c993753af4096a6fee960ec1ed2e66f95348"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/kernel-jane-native-continuity-20261013",
+      "sha": "776c9a4eda951d7855c2ecd0277da176fc9fe9d6"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/level1-original20-readme-icc128-20261010",
+      "sha": "3d677b1709fdb27ddab4edd23e0e6d3dad342562"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/logical-coverage-cells-20261019",
+      "sha": "86b795f56eea8f2094abd42e3d19546efdbaa148"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/network-l2l3-conductor-20261011",
+      "sha": "1aecc7c1ab040c8f50c67cb6cfafd024850a4b74"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/network-l2l3-hf2-20261011",
+      "sha": "49b72912c600d4d6f72d35202d52aa4620fe4009"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/network-l2l3-wrapper-20261011",
+      "sha": "98b4cef20d7abc612e2aecb8b2f2c889eaa814f8"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/pr201-target-lineage-current-main-20261101",
+      "sha": "015c90a164ec64d0b6f746bef05db5f519507920"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/project-state-transaction-main-20261014",
+      "sha": "a9b0418d7acd3a5c086a36addb9b7c017802c3bd"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/readiness-proof-strict-bool-20261015",
+      "sha": "10acbb38cb6be6e86cf8014fe2f06ec69567c931"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/repository-authority-routing-2026-10-06",
+      "sha": "35fc3f6beb4b6eaaaed9bfcd6b4d8eaedd41f703"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/run-request-controller-aliases-20261014",
+      "sha": "859ab62ac9db6131ebcdbc876c08d2dac39708a8"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/three-tool-home-level2-batches-20261019",
+      "sha": "9f68d2aa2257e8170b825b63b1ad393b36220993"
+    },
+    {
+      "already_integrated": false,
+      "name": "repair/tool-conductor-current-main-20260930",
+      "sha": "c4708df1579cf5ec483b85aa06fd8e7fe266f558"
+    },
+    {
+      "already_integrated": false,
+      "name": "research/binding-topology-20260924",
+      "sha": "0ae67006da104d34067b726ea43796654ae61ab1"
+    },
+    {
+      "already_integrated": false,
+      "name": "run/icc128-legacy-hf2-docs-20260927-001",
+      "sha": "c6ee2ab9e318e7b2f46ab8c5bfe9e6de4509a0e0"
+    },
+    {
+      "already_integrated": false,
+      "name": "run/improvecore-zip-study-106",
+      "sha": "d810027ddda5e56763f27a038dda6d7a85281e2e"
+    },
+    {
+      "already_integrated": false,
+      "name": "run/mt-whole-conversation-20260927",
+      "sha": "97f90bd52a349d29a2a283e2071cd9bf2e4f0e9e"
+    },
+    {
+      "already_integrated": false,
+      "name": "run/mt-whole-conversation-20260927-v2",
+      "sha": "ca7acd00e433994af64704ed0e3642c4f97a2f5b"
+    },
+    {
+      "already_integrated": false,
+      "name": "run/qwa-full-repertoire-improvecore-107",
+      "sha": "d4ad632c4131f5b44d91fc1e9e63105b13081462"
+    },
+    {
+      "already_integrated": false,
+      "name": "take6/greenfield-bootstrap-20260926",
+      "sha": "b01dadf6852e8da27934ad156d732fb19eae5269"
+    },
+    {
+      "already_integrated": false,
+      "name": "take6/source-freeze-20260926",
+      "sha": "acc3998804e41200cf30c772409b7071f7da9702"
+    },
+    {
+      "already_integrated": false,
+      "name": "tool-conductor-portability",
+      "sha": "2135480cfca3c0f6ccb1f983dc0923c61c9a81d8"
+    },
+    {
+      "already_integrated": false,
+      "name": "tool-lineage-001",
+      "sha": "458c631e6f877425786ed5262f6f978dc6c38b93"
+    },
+    {
+      "already_integrated": false,
+      "name": "triage-level1-level2-four-foundations-20261010",
+      "sha": "5ca796ad621f436ddb6d88f775f29b6e2631f95e"
+    },
+    {
+      "already_integrated": false,
+      "name": "triage/l1-cross-system-entry-20261010",
+      "sha": "f1f3ab21faf1617fe9f7ad06713b0abd44932cb6"
+    },
+    {
+      "already_integrated": false,
+      "name": "triage/level2-highimpact30-semantic-repairs-20261011",
+      "sha": "a821cf0804133f14960fe41aff66537c8f5132a3"
+    },
+    {
+      "already_integrated": false,
+      "name": "triage/top30-markdown-level1-20261010-v2",
+      "sha": "3e3fb99d92471cc1269a6b5efcedc4419b726f78"
+    },
+    {
+      "already_integrated": false,
+      "name": "typed-effect-ir",
+      "sha": "f1e4fcc907b7d4e9467605657c61ad70ac788a1e"
+    },
+    {
+      "already_integrated": false,
+      "name": "validation/parent-return-closure-exact-head-20260926",
+      "sha": "0bc76dc747955be770cfce54d32c1cc11503722b"
+    }
+  ],
+  "main_at_archive": "c9a1f09fd01e42dff77167e1d15dfdfae7fbf16b",
+  "purpose": "Preserve historical branch names and exact commit histories; this is not admission or integration into main.",
+  "repository": "thytabakman-jpg/Take-5"
+}
