@@ -23,6 +23,7 @@ from archive_artifact_intake import (
 )
 from artifact_intake import intake as intake_artifacts
 from artifact_intake import to_work_items
+from github_capability_reference import recommend_github_capabilities
 
 
 class ExternalDisposition(str, Enum):
@@ -308,6 +309,8 @@ def merge_external_outputs(state:Any, receipt:ExternalAcquisitionReceipt):
     if not isinstance(state,dict):
         return state
     out=dict(state)
+    if "github_capability_tags" in state or "github_capability_recommendations" in state:
+        out["github_capability_recommendations"]=recommend_github_capabilities(state)
     out["external_acquisition_receipt"]={
         "disposition":receipt.decision.disposition.value,
         "preferred":receipt.decision.preferred,

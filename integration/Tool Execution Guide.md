@@ -40,3 +40,7 @@ Bind a task-appropriate adapter and supply the admitted semantic inputs, evidenc
 Retain the actual native result, execution truth, provenance, coverage, recurrence receipt and unresolved obligations. Distinguish IMPLEMENTATION_EXECUTED, SEMANTICALLY_APPLIED and FULL_MATCH. A complete plan, native function call, routing check or host analysis alone is not evidence of full configured semantic coverage. Do not substitute host prose for a missing native execution or authorize a mutation from a tool receipt alone.
 
 These requirements govern Take-5-owned execution routes, not unrelated external hosts. Unregistered or future formal objects are not implicitly covered.
+
+## External platform capabilities
+
+For goals involving GitHub, consult the [External GitHub Capability Reference](External%20GitHub%20Capability%20Reference.md) and supply task-relevant `github_capability_tags` to ImprovementCore. Compare external candidates against registered tools before designing new mechanisms. A candidate does not establish availability, permission, execution or closure; recheck provider documentation, cost and live bindings first. Other external providers may be considered through the existing acquisition policy.
