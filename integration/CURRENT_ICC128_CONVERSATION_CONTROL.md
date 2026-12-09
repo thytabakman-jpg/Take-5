@@ -14,6 +14,10 @@ Status: VALIDATED CURRENT REPOSITORY STATE
 - [External boundary](#external-boundary)
 - [Kernel 053 canonical promotion](#kernel-053-canonical-promotion)
 
+## Persistent host boundary
+
+The conversation controller operates on admitted requests and actual host bindings. ChatGPT provides semantic design, management, supervision, exception resolution and bounded work when invoked. Neither the conversation controller, a Jane continuity packet, a host relay, resumable state nor a scheduled prompt proves continuous host liveness. An independently qualified persistent execution host owns durable job identities, queue admission, dispatch, leases, monitoring, recovery and durable receipts; it can invoke the existing controller within admitted bounded sessions. Verify the real host handoff and actual receipt before claiming unattended execution. This clarification does not amend controller mathematics, configured authority or the migration state. See the [capability boundary](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Capability%20Knowledge%20Base.md#persistent-engine-and-semantic-supervision).
+
 ## Current controller
 
 ICC128 is again a registered current configured tool in Take-5.
