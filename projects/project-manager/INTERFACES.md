@@ -2,6 +2,10 @@
 
 Status: CURRENT
 
+## Persistent host interface
+
+ProjectManager identifies and reconciles the project work frontier; it does not establish external worker liveness or own durable dispatch. ChatGPT supplies semantic planning, management, supervision, exception resolution and bounded work when invoked. A separately qualified persistent host takes admitted work, maintains exact identities, leases/fencing, priority, dispatch, monitoring, recovery and receipts, and returns evidence to source owners and the verification boundary. Semantic exceptions return to a review queue without stopping independent eligible work. This is a clarified ownership boundary, not a newly qualified runtime or change to the existing ProjectManager tool contract.
+
 ProjectManager -> project authority files
 Read current truth, route bounded deltas, never overwrite unrelated owners.
 
