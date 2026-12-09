@@ -30,6 +30,8 @@ This does not mean the migration is complete. Legacy repositories retain histori
 
 ICC is the user-facing name for the current integrated Take-5 stack. It does not create a second controller identity.
 
+**Persistent system boundary:** ChatGPT provides semantic management, supervision, design, exception resolution and bounded work during an actual invocation. A separately qualified persistent host owns durable queue admission, dispatch, monitoring, recovery and receipt transport. ICC's validated conversation control and resumable state are distinct from a continuously executing service. See [current conversation control](integration/CURRENT_ICC128_CONVERSATION_CONTROL.md#persistent-host-boundary) and the [Capability Knowledge Base](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/Documentation/Capability%20Knowledge%20Base.md#persistent-engine-and-semantic-supervision). This clarification leaves the current controller identity and migration protections unchanged.
+
 **Executable controller identity:** The current canonical `runtime/icc_entry.py` binds ICC128. The component names in the following description are architectural lineage and supporting roles, not a second runtime controller selector. See [current ICC128 conversation control](integration/CURRENT_ICC128_CONVERSATION_CONTROL.md).
 
 ICC means Jane continuity/currentness supervision + the validated Kernel 053 math-first wrapper + ICC128 top-level substantive control + delegated ImprovementCore + Tool Run Closure/HF reentry + the typed configured tool system. The older IC-028 entry path remains a compatibility surface, not the active parent-controller selector.
