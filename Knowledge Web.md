@@ -11,7 +11,7 @@
 | [GITHUB_GOVERNANCE.md](GITHUB_GOVERNANCE.md) | Branch, PR, validation and admission |
 | [KERNEL.yaml](KERNEL.yaml) | Kernel configuration |
 | [integration/CURRENT_ICC128_CONVERSATION_CONTROL.md](integration/CURRENT_ICC128_CONVERSATION_CONTROL.md) | ICC128 controller boundary |
-| [runtime/README.md](runtime/README.md) | Runtime implementation |
+| [runtime/icc_entry.py](runtime/icc_entry.py) | Current executable ICC controller |
 
 ## Source and change boundaries
 - Follow branch → PR → validation → review/admission → merge. Do not change runtime, promote candidate architecture, or infer certification from documentation.
