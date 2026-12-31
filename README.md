@@ -120,3 +120,21 @@ reconciliation and do not become current by recency.
 ## Retained historical inputs
 
 Browse the retained copies in Reaserch's [Take-5 runtime snapshot](https://github.com/thytabakman-jpg/Reaserch/tree/main/Shared%20Tool%20System/Controllers%20and%20Runtime/Runtime%20Implementations/Take-5%20Runtime%20Snapshot), [mathematics and capabilities](https://github.com/thytabakman-jpg/Reaserch/tree/main/Shared%20Tool%20System/Mathematics%20and%20Capabilities), [recovery studies](https://github.com/thytabakman-jpg/Reaserch/tree/main/System-Wide%20Experiments/System%20Recovery%20and%20Successor%20Studies/Recovery%20Studies), [ProjectManager](https://github.com/thytabakman-jpg/Reaserch/tree/main/Tools%20and%20Workflows/Individual%20Tools/ProjectManager), and [Sukkos booklets](https://github.com/thytabakman-jpg/Reaserch/tree/main/Projects/Education/Take-5%20Sukkos%20Booklets/projects). The ICC128 Legacy loader and tests that use the retired project snapshots read pinned bytes from this repository's Git history. Run them from a full Git checkout.
+
+<!-- REPOSITORY-DIRECTORY:START -->
+## Repository directory
+
+This directory is synchronized from a private registry. Follow each repository's own instructions for authoritative sources and release procedures.
+
+| Repository | Purpose |
+|---|---|
+| [`AI-Conversation-Exporter`](https://github.com/thytabakman-jpg/AI-Conversation-Exporter) | Conversation export utilities |
+| [`Local-File-Renamer`](https://github.com/thytabakman-jpg/Local-File-Renamer) | Local file renaming |
+| [`PaperForge`](https://github.com/thytabakman-jpg/PaperForge) | Document tooling |
+| [`Personal-Tools`](https://github.com/thytabakman-jpg/Personal-Tools) | Drawing Library and personal tools |
+| [`Take-2`](https://github.com/thytabakman-jpg/Take-2) | Earlier Take generation |
+| [`Take-3`](https://github.com/thytabakman-jpg/Take-3) | Earlier Take generation |
+| [`Take-4`](https://github.com/thytabakman-jpg/Take-4) | Earlier Take generation |
+| [`Take-5`](https://github.com/thytabakman-jpg/Take-5) | Working ICC controller |
+
+<!-- REPOSITORY-DIRECTORY:END -->
