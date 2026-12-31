@@ -4,6 +4,10 @@
 
 Start at [README.md](README.md) and [Knowledge Web.md](Knowledge%20Web.md). Follow the linked governing documents, read only relevant source, and preserve the existing owners rather than creating duplicate instructions.
 
+## Contextual navigation rule
+
+For every actionable reference to a source file, procedure, test, owner, or evidence register, link directly to its canonical file or exact section where the reference appears. Repeated verified links are welcome; duplicated governing rules are not. Preserve the repository's current authority and privacy boundaries. Validate links and anchors before declaring navigation work complete.
+
 ## Task entry
 - [MIGRATION_STATE.yaml](MIGRATION_STATE.yaml): Working authority and rollback.
 - [GITHUB_GOVERNANCE.md](GITHUB_GOVERNANCE.md): Branch, PR, validation and admission.
