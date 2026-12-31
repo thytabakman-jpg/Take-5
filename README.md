@@ -20,6 +20,10 @@ Promotion authorization: user authorized 2026-09-24
 - [Current architecture](#current-architecture)
 - [GitHub operating boundary](#github-operating-boundary)
 
+## Cross-repository task routing
+
+For Study Guide or Triangle stage source edits, enter [ICC-System's Study Guide project](https://github.com/thytabakman-jpg/ICC-System/blob/main/Projects/Study%20Guide/README.md), not the ICC128 runtime here. For Drawing Library canonical artwork, use [Personal-Tools](https://github.com/thytabakman-jpg/Personal-Tools/blob/main/docs/README.md). For research policy and the shared portfolio route, use [Research-System](https://github.com/thytabakman-jpg/Research-System/blob/main/portfolio-operations/README.md). For current ICC128 runtime work, use this repository's [migration state](MIGRATION_STATE.yaml) and [governance](GITHUB_GOVERNANCE.md). These are navigation links, not approvals to transfer ownership, run jobs or publish sites.
+
 ## Approved-source precedence and deferred migration
 
 [Research-System](https://github.com/thytabakman-jpg/Research-System) and [ICC-System](https://github.com/thytabakman-jpg/ICC-System) are the two user-approved destination repositories. Each file placed in either has the user's explicit approval and is authoritative for the subject and responsibility it actually governs. Where an approved file conflicts with an older file on the same responsibility, the approved file controls; an older `canonical`, `current`, or `locked` label does not reverse that precedence. The two destination repositories govern their respective research and ICC subjects, not each other's unrelated responsibilities.
