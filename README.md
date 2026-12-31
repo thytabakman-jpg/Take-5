@@ -51,12 +51,12 @@ ICC means Jane continuity/currentness supervision + the validated Kernel 053 mat
 1. [`integration/CURRENT_TOOL_PROJECT_ORGANIZATION.md`](integration/CURRENT_TOOL_PROJECT_ORGANIZATION.md) — current anti-loss organization for all live tools and recovered ICC/IC variants; per-object packages, 36-cell coverage, append-only evidence, and overwrite regression guards.
 1. [`integration/CURRENT_TOOL_REALITY.md`](integration/CURRENT_TOOL_REALITY.md) — fail-closed strong whole-portfolio tool-reality gate; separates configured identity from explicit manifest identity and native realization.
 1. [`integration/CURRENT_IMPROVEMENT_CORE.md`](integration/CURRENT_IMPROVEMENT_CORE.md) — current ImprovementCore recovery authority and live runtime path (resolve the current regime in that file).
-1. `integration/ICC_SHUTDOWN_HANDOFF_2026-09-25.md` — historical shutdown handoff retained for provenance; it is not the current resume authority.
+1. [historical shutdown handoff](integration/ICC_SHUTDOWN_HANDOFF_2026-09-25.md) — historical shutdown handoff retained for provenance; it is not the current resume authority.
 1. [`KERNEL_MATH_CONTRACT_053.yaml`](architecture/KERNEL_MATH_CONTRACT_053.yaml) — current validated successor contract; authoritative for runtime use only when selected by the bound runtime ICC entry, per its declared status. Do not treat a filename or this README as sufficient binding.
-1. `architecture/KERNEL_MATH_CONTRACT_052.yaml` — review-only exact factorization of K, W_beta, IC, Jane, typed tools, Take Two recovered laws, and the candidate alignment operator.
-1. `architecture/KERNEL_MATH_CONTRACT_052.md` — readable companion to the kernel math contract.
-1. `architecture/LEARNING_TOOL_ADMISSION_DECISION_040.md` — implemented/validated typed admission of D6/D8 and learning lenses into IC only when their runtime inputs exist.
-1. `runtime/learning_tool_bridge.py` — executable IC admission bridge for the learning-tool family.
+1. [kernel math contract YAML](architecture/KERNEL_MATH_CONTRACT_052.yaml) — review-only exact factorization of K, W_beta, IC, Jane, typed tools, Take Two recovered laws, and the candidate alignment operator.
+1. [kernel math contract companion](architecture/KERNEL_MATH_CONTRACT_052.md) — readable companion to the kernel math contract.
+1. [learning tool admission decision](architecture/LEARNING_TOOL_ADMISSION_DECISION_040.md) — implemented/validated typed admission of D6/D8 and learning lenses into IC only when their runtime inputs exist.
+1. [learning tool bridge](runtime/learning_tool_bridge.py) — executable IC admission bridge for the learning-tool family.
 1. `architecture/MATH_FIRST_WRAPPER_CLOSURE_039.md` — validated final IC/Jane/wrapper equation, implementation evidence, tool placement, and remaining nonblocking work.
 1. `architecture/OBSERVER_ALL_TOOLS_SWEEP_038.md` — observer-mode C01-C49 sweep and root quotient.
 1. `architecture/IC_JANE_WRAPPER_MATH_PLAN_037.md` — formal mathematics of IC, Jane, and the math-first wrapper.
