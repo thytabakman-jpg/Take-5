@@ -14,11 +14,16 @@ Promotion authorization: user authorized 2026-09-24
 
 ## Contents
 
+- [Cross-repository task routing](#cross-repository-task-routing)
+- [Approved-source precedence and deferred migration](#approved-source-precedence-and-deferred-migration)
 - [ICC](#icc)
 - [Start here](#start-here)
 - [Authority rule](#authority-rule)
+- [Level 4: global claim integrity and repair](#level-4--global-claim-integrity-and-repair)
 - [Current architecture](#current-architecture)
 - [GitHub operating boundary](#github-operating-boundary)
+- [Retained historical inputs](#retained-historical-inputs)
+- [Repository directory](#repository-directory)
 
 ## Cross-repository task routing
 
